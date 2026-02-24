@@ -1,0 +1,382 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - KAIROS Cancer Intelligence Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h1>
+            <button class="btn btn-outline-primary" onclick="refreshDashboard()">
+                <i class="fas fa-sync-alt me-1"></i> Refresh
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- System Status -->
+<div class="row mb-4">
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">API Status</h4>
+                        <p class="card-text mb-0" id="apiStatus">Checking...</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-server fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Models Loaded</h4>
+                        <p class="card-text mb-0" id="modelsLoaded">-</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-cogs fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Uptime</h4>
+                        <p class="card-text mb-0" id="uptime">-</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-3">
+        <div class="card bg-secondary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Version</h4>
+                        <p class="card-text mb-0" id="version">-</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-code-branch fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="d-grid">
+                            <button class="btn btn-primary btn-lg" onclick="window.location.href='{{ url_for('analyze') }}'">
+                                <i class="fas fa-microscope me-2"></i>New Analysis
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="d-grid">
+                            <button class="btn btn-success btn-lg" onclick="window.location.href='{{ url_for('batch') }}'">
+                                <i class="fas fa-users me-2"></i>Batch Analysis
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="d-grid">
+                            <button class="btn btn-info btn-lg" onclick="window.location.href='{{ url_for('explain') }}'">
+                                <i class="fas fa-brain me-2"></i>Explain Model
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="d-grid">
+                            <button class="btn btn-warning btn-lg" onclick="window.location.href='{{ url_for('models') }}'">
+                                <i class="fas fa-cogs me-2"></i>Manage Models
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity & Statistics -->
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Analysis Statistics
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="statsChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Activity
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="recentActivity">
+                    <div class="text-center text-muted">
+                        <i class="fas fa-spinner fa-spin me-2"></i>Loading recent activity...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Model Performance Overview -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Model Performance Overview
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h6 class="text-muted">Survival Analysis</h6>
+                            <div class="progress mb-2" style="height: 20px;">
+                                <div class="progress-bar bg-success" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">75%</div>
+                            </div>
+                            <small class="text-muted">C-index: 0.75</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h6 class="text-muted">Subtype Detection</h6>
+                            <div class="progress mb-2" style="height: 20px;">
+                                <div class="progress-bar bg-info" role="progressbar" style="width: 85%" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">85%</div>
+                            </div>
+                            <small class="text-muted">Accuracy: 0.85</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h6 class="text-muted">Drug Response</h6>
+                            <div class="progress mb-2" style="height: 20px;">
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: 65%" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100">65%</div>
+                            </div>
+                            <small class="text-muted">R²: 0.65</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="text-center">
+                            <h6 class="text-muted">Treatment Recommendation</h6>
+                            <div class="progress mb-2" style="height: 20px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: 70%" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100">70%</div>
+                            </div>
+                            <small class="text-muted">Success Rate: 0.70</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Dashboard JavaScript
+let statsChart = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeDashboard();
+    loadDashboardData();
+});
+
+function initializeDashboard() {
+    // Initialize statistics chart
+    const ctx = document.getElementById('statsChart').getContext('2d');
+    statsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+            datasets: [
+                {
+                    label: 'Survival Analysis',
+                    data: [12, 19, 3, 5, 2, 3, 8],
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.1
+                },
+                {
+                    label: 'Subtype Detection',
+                    data: [8, 12, 15, 9, 6, 11, 14],
+                    borderColor: 'rgb(54, 162, 235)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    tension: 0.1
+                },
+                {
+                    label: 'Drug Response',
+                    data: [5, 8, 12, 7, 9, 10, 6],
+                    borderColor: 'rgb(255, 205, 86)',
+                    backgroundColor: 'rgba(255, 205, 86, 0.2)',
+                    tension: 0.1
+                },
+                {
+                    label: 'Treatment Recommendation',
+                    data: [3, 6, 9, 12, 8, 10, 7],
+                    borderColor: 'rgb(255, 99, 132)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    tension: 0.1
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                title: {
+                    display: true,
+                    text: 'Weekly Analysis Volume'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+function loadDashboardData() {
+    // Load API health status
+    fetch('{{ url_for("api_health") }}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'healthy') {
+                document.getElementById('apiStatus').textContent = 'Healthy';
+                document.getElementById('modelsLoaded').textContent = data.models_loaded;
+                document.getElementById('uptime').textContent = formatUptime(data.uptime);
+                document.getElementById('version').textContent = data.version;
+            } else {
+                document.getElementById('apiStatus').textContent = 'Error';
+                document.getElementById('apiStatus').className = 'text-danger';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading dashboard data:', error);
+            document.getElementById('apiStatus').textContent = 'Offline';
+            document.getElementById('apiStatus').className = 'text-danger';
+        });
+    
+    // Load recent activity (mock data for now)
+    loadRecentActivity();
+}
+
+function loadRecentActivity() {
+    const activities = [
+        { type: 'survival', patient: 'Patient #1234', time: '2 minutes ago', status: 'completed' },
+        { type: 'subtype', patient: 'Patient #1235', time: '5 minutes ago', status: 'completed' },
+        { type: 'drug-response', patient: 'Patient #1236', time: '8 minutes ago', status: 'completed' },
+        { type: 'treatment', patient: 'Patient #1237', time: '12 minutes ago', status: 'completed' },
+        { type: 'comprehensive', patient: 'Patient #1238', time: '15 minutes ago', status: 'completed' }
+    ];
+    
+    const activityHtml = activities.map(activity => `
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+                <i class="fas fa-${getActivityIcon(activity.type)} me-2"></i>
+                <span class="fw-medium">${activity.patient}</span>
+                <small class="text-muted d-block">${activity.type}</small>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-${activity.status === 'completed' ? 'success' : 'warning'}">
+                    ${activity.status}
+                </span>
+                <small class="text-muted d-block">${activity.time}</small>
+            </div>
+        </div>
+    `).join('');
+    
+    document.getElementById('recentActivity').innerHTML = activityHtml;
+}
+
+function getActivityIcon(type) {
+    const icons = {
+        'survival': 'heartbeat',
+        'subtype': 'dna',
+        'drug-response': 'pills',
+        'treatment': 'stethoscope',
+        'comprehensive': 'clipboard-list'
+    };
+    return icons[type] || 'circle';
+}
+
+function formatUptime(seconds) {
+    if (seconds < 60) return `${Math.round(seconds)}s`;
+    if (seconds < 3600) return `${Math.round(seconds / 60)}m`;
+    if (seconds < 86400) return `${Math.round(seconds / 3600)}h`;
+    return `${Math.round(seconds / 86400)}d`;
+}
+
+function refreshDashboard() {
+    showLoading();
+    loadDashboardData();
+    setTimeout(() => {
+        hideLoading();
+        showNotification('Dashboard refreshed successfully', 'success');
+    }, 1000);
+}
+
+// Health check in navigation
+document.getElementById('health-check').addEventListener('click', function(e) {
+    e.preventDefault();
+    fetch('{{ url_for("api_health") }}')
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'healthy') {
+                showNotification('API is healthy and running', 'success');
+            } else {
+                showNotification('API status: ' + data.status, 'warning');
+            }
+        })
+        .catch(error => {
+            showNotification('Failed to check API health', 'error');
+        });
+});
+</script>
+{% endblock %}

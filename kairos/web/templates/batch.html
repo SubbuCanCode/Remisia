@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+
+{% block title %}Batch Analysis - KAIROS Cancer Intelligence Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-users me-2"></i>Batch Analysis</h1>
+            <div>
+                <button class="btn btn-outline-secondary me-2" onclick="loadExample()">
+                    <i class="fas fa-file-import me-1"></i> Load Example
+                </button>
+                <button class="btn btn-outline-primary" onclick="resetForm()">
+                    <i class="fas fa-redo me-1"></i> Reset
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Batch Data Input -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-users me-2"></i>Batch Patient Data
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="batchForm">
+                    <div class="mb-3">
+                        <label for="batchData" class="form-label">Patient Data (JSON)</label>
+                        <textarea class="form-control" id="batchData" rows="15" placeholder='[
+  {
+    "clinical": {
+      "age": 65,
+      "sex": "male",
+      "stage": "III",
+      "ecog_score": 1
+    },
+    "genomic": {
+      "mutations": {"TP53": "mutated"}
+    }
+  },
+  {
+    "clinical": {
+      "age": 72,
+      "sex": "female", 
+      "stage": "II",
+      "ecog_score": 0
+    },
+    "genomic": {
+      "mutations": {"KRAS": "mutated"}
+    }
+  }
+]'></textarea>
+                        <div class="form-text">
+                            Enter patient data as JSON array. Each patient should have clinical and genomic data.
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Analysis Types</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="batch_survival" name="batch_analysis_type" value="survival" checked>
+                            <label class="form-check-label" for="batch_survival">
+                                <i class="fas fa-heartbeat me-1"></i>Survival Analysis
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="batch_subtype" name="batch_analysis_type" value="subtype" checked>
+                            <label class="form-check-label" for="batch_subtype">
+                                <i class="fas fa-dna me-1"></i>Subtype Detection
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="batch_drug" name="batch_analysis_type" value="drug-response" checked>
+                            <label class="form-check-label" for="batch_drug">
+                                <i class="fas fa-pills me-1"></i>Drug Response
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="batch_treatment" name="batch_analysis_type" value="treatment" checked>
+                            <label class="form-check-label" for="batch_treatment">
+                                <i class="fas fa-stethoscope me-1"></i>Treatment
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" class="btn btn-outline-primary me-md-2" onclick="validateBatchData()">
+                            <i class="fas fa-check-circle me-1"></i>Validate Data
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-play me-1"></i>Run Batch Analysis
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Results Panel -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Batch Results
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="batchResultsContainer">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-users fa-3x mb-3"></i>
+                        <p>Enter batch patient data and run analysis to see results here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Validation Modal -->
+<div class="modal fade" id="batchValidationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle me-2"></i>Batch Data Validation Results
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="batchValidationResults"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize form
+    const form = document.getElementById('batchForm');
+    form.addEventListener('submit', handleBatchFormSubmit);
+});
+
+function handleBatchFormSubmit(e) {
+    e.preventDefault();
+    
+    const batchData = collectBatchData();
+    const analysisTypes = getSelectedBatchAnalysisTypes();
+    
+    if (!batchData || batchData.length === 0) {
+        showNotification('Please enter valid patient data', 'warning');
+        return;
+    }
+    
+    if (analysisTypes.length === 0) {
+        showNotification('Please select at least one analysis type', 'warning');
+        return;
+    }
+    
+    runBatchAnalysis(batchData, analysisTypes);
+}
+
+function collectBatchData() {
+    try {
+        const batchDataText = document.getElementById('batchData').value;
+        if (!batchDataText.trim()) {
+            return [];
+        }
+        
+        const batchData = JSON.parse(batchDataText);
+        
+        if (!Array.isArray(batchData)) {
+            throw new Error('Data must be an array of patient objects');
+        }
+        
+        console.log('🔍 DEBUG: Batch data collected:', batchData.length, 'patients');
+        return batchData;
+    } catch (error) {
+        console.error('🔍 DEBUG: Error parsing batch data:', error);
+        showNotification('Invalid JSON format: ' + error.message, 'error');
+        return [];
+    }
+}
+
+function getSelectedBatchAnalysisTypes() {
+    const checkboxes = document.querySelectorAll('input[name="batch_analysis_type"]:checked');
+    return Array.from(checkboxes).map(cb => cb.value);
+}
+
+function validateBatchData() {
+    const batchData = collectBatchData();
+    
+    if (!batchData || batchData.length === 0) {
+        showNotification('No patient data to validate', 'warning');
+        return;
+    }
+    
+    showLoading();
+    
+    // Validate each patient
+    const validationResults = [];
+    let hasErrors = false;
+    
+    batchData.forEach((patient, index) => {
+        const result = validateSinglePatient(patient, index);
+        validationResults.push(result);
+        if (!result.isValid) {
+            hasErrors = true;
+        }
+    });
+    
+    hideLoading();
+    displayBatchValidationResults(validationResults, hasErrors);
+}
+
+function validateSinglePatient(patient, index) {
+    const errors = [];
+    const warnings = [];
+    
+    // Check required fields
+    if (!patient.clinical) {
+        errors.push('Patient ' + (index + 1) + ': Missing clinical data');
+    } else {
+        if (!patient.clinical.age) errors.push('Patient ' + (index + 1) + ': Missing required field age');
+        if (!patient.clinical.sex) errors.push('Patient ' + (index + 1) + ': Missing required field sex');
+        if (!patient.clinical.stage) errors.push('Patient ' + (index + 1) + ': Missing required field stage');
+        if (!patient.clinical.ecog_score) errors.push('Patient ' + (index + 1) + ': Missing required field ecog_score');
+        
+        // Check ranges
+        if (patient.clinical.age && (patient.clinical.age < 0 || patient.clinical.age > 120)) {
+            warnings.push('Patient ' + (index + 1) + ': Age outside normal range');
+        }
+        if (patient.clinical.ecog_score && (patient.clinical.ecog_score < 0 || patient.clinical.ecog_score > 4)) {
+            warnings.push('Patient ' + (index + 1) + ': ECOG score outside valid range');
+        }
+    }
+    
+    if (!patient.genomic) {
+        warnings.push('Patient ' + (index + 1) + ': No genomic data available - model performance may be limited');
+    }
+    
+    return {
+        patientIndex: index,
+        isValid: errors.length === 0,
+        errors: errors,
+        warnings: warnings
+    };
+}
+
+function displayBatchValidationResults(results, hasErrors) {
+    const resultsDiv = document.getElementById('batchValidationResults');
+    
+    let html = '';
+    
+    if (!hasErrors) {
+        html += '<div class="alert alert-success">';
+        html += '<i class="fas fa-check-circle me-2"></i>All ' + results.length + ' patients passed validation';
+        html += '</div>';
+    } else {
+        html += '<div class="alert alert-danger">';
+        html += '<i class="fas fa-exclamation-triangle me-2"></i>Validation failed for some patients';
+        html += '</div>';
+    }
+    
+    // Show individual results
+    results.forEach(result => {
+        const statusClass = result.isValid ? 'success' : 'danger';
+        const statusIcon = result.isValid ? 'check-circle' : 'exclamation-triangle';
+        
+        html += `<div class="alert alert-${statusClass} mt-2">`;
+        html += `<h6><i class="fas fa-${statusIcon} me-2"></i>Patient ${result.patientIndex + 1}</h6>`;
+        
+        if (result.errors.length > 0) {
+            html += '<strong>Errors:</strong><ul>';
+            result.errors.forEach(error => {
+                html += `<li>${error}</li>`;
+            });
+            html += '</ul>';
+        }
+        
+        if (result.warnings.length > 0) {
+            html += '<strong>Warnings:</strong><ul>';
+            result.warnings.forEach(warning => {
+                html += `<li>${warning}</li>`;
+            });
+            html += '</ul>';
+        }
+        
+        html += '</div>';
+    });
+    
+    resultsDiv.innerHTML = html;
+    
+    const modal = new bootstrap.Modal(document.getElementById('batchValidationModal'));
+    modal.show();
+}
+
+function runBatchAnalysis(batchData, analysisTypes) {
+    showLoading();
+    
+    const batchRequest = {
+        patients: batchData,
+        analysis_types: analysisTypes
+    };
+    
+    console.log('🔍 DEBUG: Running batch analysis with', batchData.length, 'patients');
+    console.log('🔍 DEBUG: Analysis types:', analysisTypes);
+    
+    fetch('{{ url_for("api_batch") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(batchRequest)
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoading();
+        displayBatchResults(data);
+    })
+    .catch(error => {
+        hideLoading();
+        console.error('🔍 DEBUG: Batch analysis failed:', error);
+        showNotification('Batch analysis failed: ' + error.message, 'error');
+    });
+}
+
+function displayBatchResults(data) {
+    const container = document.getElementById('batchResultsContainer');
+    
+    console.log('🔍 DEBUG: Displaying batch results:', data);
+    
+    if (data.error || data.message) {
+        // Handle error response
+        container.innerHTML = `
+            <div class="alert alert-danger">
+                <h6><i class="fas fa-exclamation-triangle me-2"></i>Batch Analysis Failed</h6>
+                <p><strong>Error:</strong> ${data.error || 'Unknown error'}</p>
+                <p><strong>Message:</strong> ${data.message || 'No message available'}</p>
+                ${data.details ? `<p><strong>Details:</strong> <code>${JSON.stringify(data.details, null, 2)}</code></p>` : ''}
+                <p><strong>Timestamp:</strong> ${data.timestamp || new Date().toISOString()}</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '<div class="batch-results">';
+    
+    // Summary
+    html += '<div class="card mb-3">';
+    html += '<div class="card-header"><h6>Batch Summary</h6></div>';
+    html += '<div class="card-body">';
+    html += `<p><strong>Total Patients:</strong> ${data.summary ? data.summary.total_patients : (data.results ? data.results.length : 0)}</p>`;
+    html += `<p><strong>Successful Analyses:</strong> ${data.summary ? data.summary.successful_analyses : (data.results ? data.results.length : 0)}</p>`;
+    html += `<p><strong>Failed Analyses:</strong> ${data.summary ? data.summary.failed_analyses : 0}</p>`;
+    html += `<p><strong>Processing Time:</strong> ${data.processing_time ? data.processing_time.toFixed(2) + 's' : 'N/A'}</p>`;
+    html += `<p><strong>Timestamp:</strong> ${data.timestamp || new Date().toISOString()}</p>`;
+    html += '</div></div>';
+    
+    // Individual results
+    if (data.results && data.results.length > 0) {
+        html += '<div class="card">';
+        html += '<div class="card-header"><h6>Individual Results</h6></div>';
+        html += '<div class="card-body">';
+        
+        data.results.forEach((result, index) => {
+            const resultClass = result.error || result.message ? 'danger' : 'success';
+            const resultIcon = result.error || result.message ? 'exclamation-triangle' : 'check-circle';
+            
+            html += `<div class="alert alert-${resultClass} mb-2">`;
+            html += `<h6><i class="fas fa-${resultIcon} me-2"></i>Patient ${index + 1}</h6>`;
+            
+            if (result.error || result.message) {
+                // Handle error response
+                html += `<p><strong>Error:</strong> ${result.error || 'Unknown error'}</p>`;
+                html += `<p><strong>Message:</strong> ${result.message || 'No message available'}</p>`;
+                html += `<p><strong>Timestamp:</strong> ${result.timestamp || new Date().toISOString()}</p>`;
+            } else {
+                // Handle success response
+                html += `<p><strong>Status:</strong> ${result.overall_confidence ? 'Completed' : 'Partial'}</p>`;
+                html += `<p><strong>Confidence:</strong> ${result.overall_confidence ? (result.overall_confidence * 100).toFixed(1) + '%' : 'N/A'}</p>`;
+                html += `<p><strong>Summary:</strong> ${result.summary ? result.summary.substring(0, 100) + '...' : 'N/A'}</p>`;
+                html += `<p><strong>Timestamp:</strong> ${result.timestamp || new Date().toISOString()}</p>`;
+                
+                // Display individual analysis results if available
+                if (result.survival || result.subtype || result.drug_response || result.treatment) {
+                    html += '<div class="mt-2">';
+                    html += '<h6>Individual Analyses:</h6>';
+                    
+                    if (result.survival) {
+                        html += `<p><strong>Survival:</strong> ${result.survival.risk_group || 'Unknown'} risk, ${(result.survival.confidence * 100).toFixed(1)}% confidence</p>`;
+                    }
+                    if (result.subtype) {
+                        html += `<p><strong>Subtype:</strong> ${result.subtype.predicted_subtype || 'Unknown'}, ${(result.subtype.confidence * 100).toFixed(1)}% confidence</p>`;
+                    }
+                    if (result.drug_response) {
+                        html += `<p><strong>Drug Response:</strong> ${result.drug_response.top_drug || 'Unknown'}, ${(result.drug_response.confidence * 100).toFixed(1)}% confidence</p>`;
+                    }
+                    if (result.treatment) {
+                        html += `<p><strong>Treatment:</strong> ${result.treatment.top_treatment || 'Unknown'}, ${(result.treatment.confidence * 100).toFixed(1)}% confidence</p>`;
+                    }
+                    
+                    html += '</div>';
+                }
+            }
+            
+            html += '</div>';
+        });
+        
+        html += '</div></div>';
+    }
+    
+    html += '</div>';
+    container.innerHTML = html;
+    
+    console.log('🔍 DEBUG: Batch results displayed successfully');
+    showNotification('Batch analysis completed', 'success');
+}
+
+function loadExample() {
+    const exampleData = [
+        {
+            clinical: {
+                age: 65,
+                sex: "male",
+                stage: "III",
+                ecog_score: 1,
+                tumor_size: 4.5,
+                lymph_nodes: 2,
+                metastatic_sites: 0
+            },
+            genomic: {
+                mutations: {
+                    "TP53": "mutated",
+                    "KRAS": "wild-type"
+                }
+            }
+        },
+        {
+            clinical: {
+                age: 72,
+                sex: "female",
+                stage: "II",
+                ecog_score: 0,
+                tumor_size: 3.2,
+                lymph_nodes: 1,
+                metastatic_sites: 0
+            },
+            genomic: {
+                mutations: {
+                    "KRAS": "mutated",
+                    "EGFR": "wild-type"
+                }
+            }
+        },
+        {
+            clinical: {
+                age: 58,
+                sex: "male",
+                stage: "IIB",
+                ecog_score: 2,
+                tumor_size: 2.8,
+                lymph_nodes: 3,
+                metastatic_sites: 1
+            },
+            genomic: {
+                mutations: {
+                    "EGFR": "mutated",
+                    "BRAF": "wild-type"
+                }
+            }
+        }
+    ];
+    
+    document.getElementById('batchData').value = JSON.stringify(exampleData, null, 2);
+    showNotification('Example batch data loaded', 'success');
+}
+
+function resetForm() {
+    document.getElementById('batchForm').reset();
+    document.getElementById('batchResultsContainer').innerHTML = `
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-users fa-3x mb-3"></i>
+            <p>Enter batch patient data and run analysis to see results here.</p>
+        </div>
+    `;
+    showNotification('Form reset successfully', 'info');
+}
+</script>
+{% endblock %}

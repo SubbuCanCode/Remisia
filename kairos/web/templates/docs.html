@@ -1,0 +1,584 @@
+{% extends "base.html" %}
+
+{% block title %}Documentation - KAIROS Cancer Intelligence Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-book me-2"></i>Documentation</h1>
+            <div>
+                <button class="btn btn-outline-primary" onclick="downloadDocs()">
+                    <i class="fas fa-download me-1"></i> Download PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Documentation Navigation -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <nav class="nav nav-pills nav-fill">
+                    <a class="nav-link active" href="#overview" data-bs-toggle="pill">Overview</a>
+                    <a class="nav-link" href="#getting-started" data-bs-toggle="pill">Getting Started</a>
+                    <a class="nav-link" href="#api-reference" data-bs-toggle="pill">API Reference</a>
+                    <a class="nav-link" href="#examples" data-bs-toggle="pill">Examples</a>
+                    <a class="nav-link" href="#troubleshooting" data-bs-toggle="pill">Troubleshooting</a>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Documentation Content -->
+<div class="row">
+    <div class="col-12">
+        <div class="tab-content">
+            <!-- Overview Tab -->
+            <div class="tab-pane fade show active" id="overview">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3>Overview</h3>
+                    </div>
+                    <div class="card-body">
+                        <p>KAIROS (Knowledgeable AI for Rapid Oncology Solutions) is a comprehensive clinical AI assistant for oncology that leverages advanced machine learning to provide cancer intelligence.</p>
+                        
+                        <h4>Core Capabilities</h4>
+                        <ul>
+                            <li><strong>Survival Analysis</strong> - Neural Cox proportional hazards model for prognosis</li>
+                            <li><strong>Subtype Detection</strong> - Multimodal classifier for cancer subtype identification</li>
+                            <li><strong>Drug Response Prediction</strong> - Molecular fingerprint-based drug sensitivity prediction</li>
+                            <li><strong>Treatment Recommendation</strong> - Conservative Q-Learning for evidence-based treatment protocols</li>
+                        </ul>
+                        
+                        <h4>Key Features</h4>
+                        <ul>
+                            <li>Explainable AI with clinical rationale</li>
+                            <li>HIPAA-compliant data handling</li>
+                            <li>Real-time prediction capabilities</li>
+                            <li>Comprehensive validation and error handling</li>
+                            <li>Batch processing support</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4>Architecture</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>KAIROS uses a modular architecture with separate models for each core capability:</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>Data Processing Layer</h6>
+                                <ul>
+                                    <li>Clinical data preprocessing</li>
+                                    <li>Genomic feature extraction</li>
+                                    <li>Laboratory value normalization</li>
+                                    <li>Feature engineering pipeline</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Model Layer</h6>
+                                <ul>
+                                    <li>DeepSurv for survival analysis</li>
+                                    <li>Multimodal neural networks for subtypes</li>
+                                    <li>Graph neural networks for drug response</li>
+                                    <li>Conservative Q-Learning for treatment</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6>API Layer</h6>
+                                <ul>
+                                    <li>RESTful API endpoints</li>
+                                    <li>Request validation</li>
+                                    <li>Response formatting</li>
+                                    <li>Error handling</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6>Web Interface</h6>
+                                <ul>
+                                    <li>Interactive dashboard</li>
+                                    <li>Patient data input forms</li>
+                                    <li>Results visualization</li>
+                                    <li>Model explainability</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Getting Started Tab -->
+            <div class="tab-pane fade" id="getting-started">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3>Getting Started</h3>
+                    </div>
+                    <div class="card-body">
+                        <h4>Quick Start</h4>
+                        <ol>
+                            <li>Install dependencies: <code>pip install -r requirements.txt</code></li>
+                            <li>Start the API server: <code>python -m kairos.api.main</code></li>
+                            <li>Start the web interface: <code>python -m kairos.web.app</code></li>
+                            <li>Access the dashboard at <a href="http://localhost:5001" target="_blank">http://localhost:5001</a></li>
+                        </ol>
+                        
+                        <h4>System Requirements</h4>
+                        <ul>
+                            <li>Python 3.8+</li>
+                            <li>PyTorch 1.9+</li>
+                            <li>8GB+ RAM</li>
+                            <li>GPU support (optional but recommended)</li>
+                        </ul>
+                        
+                        <h4>Configuration</h4>
+                        <p>Set the following environment variables:</p>
+                        <pre><code>KAIROS_API_URL=http://localhost:8001
+FLASK_SECRET_KEY=your-secret-key
+FLASK_DEBUG=True</code></pre>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4>Data Requirements</h4>
+                    </div>
+                    <div class="card-body">
+                        <h6>Clinical Data</h6>
+                        <ul>
+                            <li>Age, sex, cancer stage</li>
+                            <li>ECOG performance status</li>
+                            <li>Tumor size and lymph node involvement</li>
+                            <li>Laboratory values (CBC, chemistry)</li>
+                        </ul>
+                        
+                        <h6>Genomic Data</h6>
+                        <ul>
+                            <li>Driver gene mutations (TP53, KRAS, EGFR, etc.)</li>
+                            <li>Copy number variations</li>
+                            <li>Pathway activity scores</li>
+                            <li>Gene expression profiles</li>
+                        </ul>
+                        
+                        <h6>Data Quality</h6>
+                        <ul>
+                            <li>Missing data should be < 30%</li>
+                            <li>No PHI in training data</li>
+                            <li>Consistent feature encoding</li>
+                            <li>Proper clinical staging</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- API Reference Tab -->
+            <div class="tab-pane fade" id="api-reference">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3>API Reference</h3>
+                    </div>
+                    <div class="card-body">
+                        <h4>Base URL</h4>
+                        <p><code>http://localhost:8001</code></p>
+                        
+                        <h4>Authentication</h4>
+                        <p>API endpoints require authentication tokens. Include in headers:</p>
+                        <pre><code>Authorization: Bearer &lt;your-token&gt;</code></pre>
+                        
+                        <h4>Endpoints</h4>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Method</th>
+                                        <th>Endpoint</th>
+                                        <th>Description</th>
+                                        <th>Parameters</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>GET</td>
+                                        <td>/health</td>
+                                        <td>Health check</td>
+                                        <td>None</td>
+                                    </tr>
+                                    <tr>
+                                        <td>POST</td>
+                                        <td>/validate</td>
+                                        <td>Data validation</td>
+                                        <td>Patient data JSON</td>
+                                    </tr>
+                                    <tr>
+                                        <td>POST</td>
+                                        <td>/analyze/survival</td>
+                                        <td>Survival analysis</td>
+                                        <td>Patient data JSON</td>
+                                    </tr>
+                                    <tr>
+                                        <td>POST</td>
+                                        <td>/analyze/subtype</td>
+                                        <td>Subtype detection</td>
+                                        <td>Patient data JSON</td>
+                                    </tr>
+                                    <tr>
+                                        <td>POST</td>
+                                        <td>/analyze/drug-response</td>
+                                        <td>Drug response prediction</td>
+                                        <td>Patient data JSON</td>
+                                    </tr>
+                                    <tr>
+                                        <td>POST</td>
+                                        <td>/analyze/treatment</td>
+                                        <td>Treatment recommendation</td>
+                                        <td>Patient data JSON</td>
+                                    </tr>
+                                    <tr>
+                                        <td>POST</td>
+                                        <td>/analyze/comprehensive</td>
+                                        <td>Comprehensive analysis</td>
+                                        <td>Patient data JSON</td>
+                                    </tr>
+                                    <tr>
+                                        <td>POST</td>
+                                        <td>/analyze/batch</td>
+                                        <td>Batch analysis</td>
+                                        <td>Batch data JSON</td>
+                                    </tr>
+                                    <tr>
+                                        <td>POST</td>
+                                        <td>/explain/features/{type}</td>
+                                        <td>Feature importance</td>
+                                        <td>Patient data JSON</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4>Response Format</h4>
+                    </div>
+                    <div class="card-body">
+                        <h6>Success Response</h6>
+                        <pre><code>{
+  "prediction": "result_value",
+  "confidence": 0.85,
+  "features": ["feature1", "feature2"],
+  "feature_importance": {"feature1": 0.5, "feature2": 0.3},
+  "caveats": ["warning1", "warning2"],
+  "next_steps": ["step1", "step2"],
+  "timestamp": "2024-01-01T00:00:00Z"
+}</code></pre>
+                        
+                        <h6>Error Response</h6>
+                        <pre><code>{
+  "error": "ERROR_TYPE",
+  "message": "Error description",
+  "details": {...},
+  "timestamp": "2024-01-01T00:00:00Z"
+}</code></pre>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Examples Tab -->
+            <div class="tab-pane fade" id="examples">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3>Examples</h3>
+                    </div>
+                    <div class="card-body">
+                        <h4>Patient Data Example</h4>
+                        <pre><code>{
+  "clinical": {
+    "age": 65,
+    "sex": "male",
+    "stage": "III",
+    "ecog_score": 1,
+    "tumor_size": 4.5,
+    "lymph_nodes": 2,
+    "metastatic_sites": 0
+  },
+  "genomic": {
+    "mutations": {
+      "TP53": "mutated",
+      "KRAS": "wild-type",
+      "EGFR": "wild-type"
+    },
+    "cnv": {
+      "MYC": 0.0,
+      "EGFR": 1.0
+    },
+    "pathway_scores": {
+      "HALLMARK_P53_PATHWAY": 0.8,
+      "HALLMARK_DNA_REPAIR": 0.3
+    }
+  }
+}</code></pre>
+                        
+                        <h4>API Call Examples</h4>
+                        <h6>Health Check</h6>
+                        <pre><code>curl http://localhost:8001/health</code></pre>
+                        
+                        <h6>Survival Analysis</h6>
+                        <pre><code>curl -X POST http://localhost:8001/analyze/survival \
+  -H "Content-Type: application/json" \
+  -d '{"clinical": {"age": 65, "sex": "male", "stage": "III"}, "genomic": {"mutations": {"TP53": "mutated"}}}'</code></pre>
+                        
+                        <h6>Comprehensive Analysis</h6>
+                        <pre><code>curl -X POST http://localhost:8001/analyze/comprehensive \
+  -H "Content-Type: application/json" \
+  -d '{"clinical": {"age": 65, "sex": "male", "stage": "III"}, "genomic": {"mutations": {"TP53": "mutated"}}}'</code></pre>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h4>Web Interface Examples</h4>
+                    </div>
+                    <div class="card-body">
+                        <h6>Using the Web Dashboard</h6>
+                        <ol>
+                            <li>Navigate to <a href="http://localhost:5001" target="_blank">http://localhost:5001</a></li>
+                            <li>Click "Analyze" in the navigation</li>
+                            <li>Enter patient data or load example</li>
+                            <li>Select analysis types and run analysis</li>
+                            <li>Review results with explanations</li>
+                        </ol>
+                        
+                        <h6>Batch Analysis</h6>
+                        <ol>
+                            <li>Navigate to the "Batch" page</li>
+                            <li>Upload patient data as JSON array</li>
+                            <li>Select analysis types</li>
+                            <li>Run batch analysis</li>
+                            <li>Review individual and summary results</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Troubleshooting Tab -->
+            <div class="tab-pane fade" id="troubleshooting">
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h3>Troubleshooting</h3>
+                    </div>
+                    <div class="card-body">
+                        <h4>Common Issues</h4>
+                        
+                        <div class="accordion" id="troubleshootingAccordion">
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingOne">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>Server Connection Issues
+                                    </button>
+                                </h2>
+                            </div>
+                            <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#troubleshootingAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Problem:</strong> Cannot connect to API server</p>
+                                    <p><strong>Solution:</strong></p>
+                                    <ul>
+                                        <li>Check if API server is running on port 8001</li>
+                                        <li>Verify KAIROS_API_URL environment variable</li>
+                                        <li>Check network connectivity</li>
+                                        <li>Review server logs for errors</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingTwo">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>Model Prediction Errors
+                                    </button>
+                                </h2>
+                            </div>
+                            <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Problem:</strong> Analysis endpoints return errors</p>
+                                    <p><strong>Solution:</strong></p>
+                                    <ul>
+                                        <li>Validate patient data format</li>
+                                        <li>Check required fields are present</li>
+                                        <li>Ensure genomic data is properly formatted</li>
+                                        <li>Review model training status</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingThree">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>Performance Issues
+                                    </button>
+                                </h2>
+                            </div>
+                            <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Problem:</strong> Slow response times</p>
+                                    <p><strong>Solution:</strong></p>
+                                    <ul>
+                                        <li>Check system resource usage</li>
+                                        <li>Consider GPU acceleration</li>
+                                        <li>Reduce batch size for large datasets</li>
+                                        <li>Optimize model architecture</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingFour">
+                                    <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>Data Quality Issues
+                                    </button>
+                                </h2>
+                            </div>
+                            <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Problem:</strong> Low confidence predictions</p>
+                                    <p><strong>Solution:</strong></p>
+                                    <ul>
+                                        <li>Check data completeness</li>
+                                        <li>Validate feature encoding</li>
+                                        <li>Review training data quality</li>
+                                        <li>Consider data augmentation</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Error Codes</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Code</th>
+                                        <th>Description</th>
+                                        <th>Solution</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>400</td>
+                                        <td>Bad Request</td>
+                                        <td>Check request format and parameters</td>
+                                    </tr>
+                                    <tr>
+                                        <td>401</td>
+                                        <td>Unauthorized</td>
+                                        <td>Check authentication token</td>
+                                    </tr>
+                                    <tr>
+                                        <td>404</td>
+                                        <td>Not Found</td>
+                                        <td>Verify endpoint URL</td>
+                                    </tr>
+                                    <tr>
+                                        <td>422</td>
+                                        <td>Unprocessable Entity</td>
+                                        <td>Validate JSON format</td>
+                                    </tr>
+                                    <tr>
+                                        <td>500</td>
+                                        <td>Internal Server Error</td>
+                                        <td>Check server logs</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Enable Bootstrap tabs
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+
+function downloadDocs() {
+    // Create a simple text file with documentation
+    const docsContent = `
+KAIROS Cancer Intelligence Platform - Documentation
+
+OVERVIEW
+========
+KAIROS is a comprehensive clinical AI assistant for oncology that provides:
+- Survival Analysis
+- Subtype Detection  
+- Drug Response Prediction
+- Treatment Recommendation
+
+GETTING STARTED
+===============
+1. Install dependencies: pip install -r requirements.txt
+2. Start API server: python -m kairos.api.main
+3. Start web interface: python -m kairos.web.app
+4. Access dashboard: http://localhost:5001
+
+API REFERENCE
+=============
+Base URL: http://localhost:8001
+
+Key Endpoints:
+- GET /health - Health check
+- POST /validate - Data validation
+- POST /analyze/survival - Survival analysis
+- POST /analyze/subtype - Subtype detection
+- POST /analyze/drug-response - Drug response
+- POST /analyze/treatment - Treatment recommendation
+- POST /analyze/comprehensive - Comprehensive analysis
+
+TROUBLESHOOTING
+===============
+Common issues and solutions:
+1. Server connection - Check API server status
+2. Model errors - Validate data format
+3. Performance issues - Check system resources
+4. Data quality - Ensure complete data
+
+For more detailed information, visit the interactive documentation at http://localhost:5001/docs
+`;
+    
+    const blob = new Blob([docsContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'kairos_documentation.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showNotification('Documentation downloaded', 'success');
+}
+</script>
+{% endblock %}

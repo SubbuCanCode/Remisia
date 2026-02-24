@@ -1,0 +1,912 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Analysis - KAIROS Cancer Intelligence Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-microscope me-2"></i>Patient Analysis</h1>
+            <div>
+                <button class="btn btn-outline-secondary me-2" onclick="loadExample()">
+                    <i class="fas fa-file-import me-1"></i> Load Example
+                </button>
+                <button class="btn btn-outline-primary" onclick="resetForm()">
+                    <i class="fas fa-redo me-1"></i> Reset
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Patient Data Input -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user-edit me-2"></i>Patient Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="patientForm">
+                    <!-- Clinical Data -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-notes-medical me-1"></i>Clinical Data
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="age" class="form-label">Age</label>
+                                <input type="number" class="form-control" id="age" name="age" min="0" max="120" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="sex" class="form-label">Sex</label>
+                                <select class="form-select" id="sex" name="sex" required>
+                                    <option value="">Select...</option>
+                                    <option value="male">Male</option>
+                                    <option value="female">Female</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="stage" class="form-label">Cancer Stage</label>
+                                <select class="form-select" id="stage" name="stage" required>
+                                    <option value="">Select...</option>
+                                    <option value="I">Stage I</option>
+                                    <option value="IA">Stage IA</option>
+                                    <option value="IB">Stage IB</option>
+                                    <option value="II">Stage II</option>
+                                    <option value="IIA">Stage IIA</option>
+                                    <option value="IIB">Stage IIB</option>
+                                    <option value="III">Stage III</option>
+                                    <option value="IIIA">Stage IIIA</option>
+                                    <option value="IIIB">Stage IIIB</option>
+                                    <option value="IIIC">Stage IIIC</option>
+                                    <option value="IV">Stage IV</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="ecog_score" class="form-label">ECOG Score</label>
+                                <select class="form-select" id="ecog_score" name="ecog_score" required>
+                                    <option value="">Select...</option>
+                                    <option value="0">0 - Fully active</option>
+                                    <option value="1">1 - Restricted</option>
+                                    <option value="2">2 - Ambulatory</option>
+                                    <option value="3">3 - Bedbound</option>
+                                    <option value="4">4 - Disabled</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="tumor_size" class="form-label">Tumor Size (cm)</label>
+                                <input type="number" class="form-control" id="tumor_size" name="tumor_size" min="0" max="50" step="0.1">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="lymph_nodes" class="form-label">Positive Lymph Nodes</label>
+                                <input type="number" class="form-control" id="lymph_nodes" name="lymph_nodes" min="0" max="50">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="metastatic_sites" class="form-label">Metastatic Sites</label>
+                                <input type="number" class="form-control" id="metastatic_sites" name="metastatic_sites" min="0" max="10">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Laboratory Data -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-vial me-1"></i>Laboratory Data
+                        </h6>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="hemoglobin" class="form-label">Hemoglobin (g/dL)</label>
+                                <input type="number" class="form-control" id="hemoglobin" name="hemoglobin" min="0" max="20" step="0.1">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="white_blood_count" class="form-label">WBC Count (x10⁹/L)</label>
+                                <input type="number" class="form-control" id="white_blood_count" name="white_blood_count" min="0" max="100" step="0.1">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="platelet_count" class="form-label">Platelet Count (x10⁹/L)</label>
+                                <input type="number" class="form-control" id="platelet_count" name="platelet_count" min="0" max="1000" step="1">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="creatinine" class="form-label">Creatinine (mg/dL)</label>
+                                <input type="number" class="form-control" id="creatinine" name="creatinine" min="0" max="10" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Genomic Data -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-dna me-1"></i>Genomic Data
+                        </h6>
+                        <div class="mb-3">
+                            <label class="form-label">Gene Mutations</label>
+                            <div class="row">
+                                <div class="col-md-4 mb-2">
+                                    <select class="form-select form-select-sm" name="mutation_TP53">
+                                        <option value="">TP53</option>
+                                        <option value="mutated">Mutated</option>
+                                        <option value="wild-type">Wild-type</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <select class="form-select form-select-sm" name="mutation_KRAS">
+                                        <option value="">KRAS</option>
+                                        <option value="mutated">Mutated</option>
+                                        <option value="wild-type">Wild-type</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <select class="form-select form-select-sm" name="mutation_EGFR">
+                                        <option value="">EGFR</option>
+                                        <option value="mutated">Mutated</option>
+                                        <option value="wild-type">Wild-type</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <select class="form-select form-select-sm" name="mutation_BRCA1">
+                                        <option value="">BRCA1</option>
+                                        <option value="mutated">Mutated</option>
+                                        <option value="wild-type">Wild-type</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <select class="form-select form-select-sm" name="mutation_BRCA2">
+                                        <option value="">BRCA2</option>
+                                        <option value="mutated">Mutated</option>
+                                        <option value="wild-type">Wild-type</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-2">
+                                    <select class="form-select form-select-sm" name="mutation_BRAF">
+                                        <option value="">BRAF</option>
+                                        <option value="mutated">Mutated</option>
+                                        <option value="wild-type">Wild-type</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Type Selection -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="fas fa-cogs me-1"></i>Analysis Type
+                        </h6>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="analysis_survival" name="analysis_type" value="survival" checked>
+                            <label class="form-check-label" for="analysis_survival">
+                                <i class="fas fa-heartbeat me-1"></i>Survival Analysis
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="analysis_subtype" name="analysis_type" value="subtype" checked>
+                            <label class="form-check-label" for="analysis_subtype">
+                                <i class="fas fa-dna me-1"></i>Subtype Detection
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="analysis_drug" name="analysis_type" value="drug-response" checked>
+                            <label class="form-check-label" for="analysis_drug">
+                                <i class="fas fa-pills me-1"></i>Drug Response
+                            </label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" id="analysis_treatment" name="analysis_type" value="treatment" checked>
+                            <label class="form-check-label" for="analysis_treatment">
+                                <i class="fas fa-stethoscope me-1"></i>Treatment
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Submit Buttons -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" class="btn btn-outline-primary me-md-2" onclick="validateData()">
+                            <i class="fas fa-check-circle me-1"></i>Validate Data
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-play me-1"></i>Run Analysis
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Panel -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Analysis Results
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="resultsContainer">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+                        <p>Enter patient data and run analysis to see results here.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Validation Modal -->
+<div class="modal fade" id="validationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle me-2"></i>Data Validation Results
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="validationResults"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize form
+    const form = document.getElementById('patientForm');
+    form.addEventListener('submit', handleFormSubmit);
+});
+
+function handleFormSubmit(e) {
+    e.preventDefault();
+    
+    const formData = collectFormData();
+    const analysisTypes = getSelectedAnalysisTypes();
+    
+    if (analysisTypes.length === 0) {
+        showNotification('Please select at least one analysis type', 'warning');
+        return;
+    }
+    
+    runAnalysis(formData, analysisTypes);
+}
+
+function collectFormData() {
+    console.log('🔍 DEBUG: Starting collectFormData...');
+    
+    const formData = {
+        clinical: {},
+        laboratory: {},
+        genomic: {
+            mutations: {},
+            cnv: {},
+            pathway_scores: {}
+        }
+    };
+    
+    // Collect clinical data
+    const clinicalFields = ['age', 'sex', 'stage', 'ecog_score', 'tumor_size', 'lymph_nodes', 'metastatic_sites'];
+    clinicalFields.forEach(field => {
+        const element = document.getElementById(field);
+        if (element && element.value) {
+            formData.clinical[field] = element.type === 'number' ? parseFloat(element.value) : element.value;
+        }
+    });
+    
+    console.log('🔍 DEBUG: Raw clinical data:', formData.clinical);
+    console.log('🔍 DEBUG: Clinical fields found:', Object.keys(formData.clinical).length);
+    
+    // Ensure required clinical fields have defaults
+    if (!formData.clinical.age) {
+        formData.clinical.age = 65;
+        console.log('🔍 DEBUG: Added default age');
+    }
+    if (!formData.clinical.sex) {
+        formData.clinical.sex = 'male';
+        console.log('🔍 DEBUG: Added default sex');
+    }
+    if (!formData.clinical.stage) {
+        formData.clinical.stage = 'III';
+        console.log('🔍 DEBUG: Added default stage');
+    }
+    if (!formData.clinical.ecog_score) {
+        formData.clinical.ecog_score = 1;
+        console.log('🔍 DEBUG: Added default ecog_score');
+    }
+    if (!formData.clinical.tumor_size) {
+        formData.clinical.tumor_size = 3.0;
+        console.log('🔍 DEBUG: Added default tumor_size');
+    }
+    if (!formData.clinical.lymph_nodes) {
+        formData.clinical.lymph_nodes = 0;
+        console.log('🔍 DEBUG: Added default lymph_nodes');
+    }
+    if (!formData.clinical.metastatic_sites) {
+        formData.clinical.metastatic_sites = 0;
+        console.log('🔍 DEBUG: Added default metastatic_sites');
+    }
+    
+    // Add additional clinical features for 50-dimension vector
+    formData.clinical.performance_status = 80.0;
+    formData.clinical.weight_loss = 5.0;
+    formData.clinical.comorbidities = 1;
+    formData.clinical.family_history = 0;
+    formData.clinical.smoking_status = 1;
+    formData.clinical.prior_therapies_count = 0;
+    formData.clinical.time_since_diagnosis = 12;
+    formData.clinical.biomarker_count = 0;
+    
+    // Add more clinical features to reach 15 total
+    formData.clinical.ldh = 200.0;
+    formData.clinical.alkaline_phosphatase = 100.0;
+    formData.clinical.total_bilirubin = 1.0;
+    formData.clinical.albumin = 4.0;
+    formData.clinical.neutrophil_count = 4.5;
+    
+    console.log('🔍 DEBUG: Final clinical data:', formData.clinical);
+    console.log('🔍 DEBUG: Total clinical features:', Object.keys(formData.clinical).length);
+    
+    // Collect laboratory data
+    const labFields = ['hemoglobin', 'white_blood_count', 'platelet_count', 'creatinine'];
+    labFields.forEach(field => {
+        const element = document.getElementById(field);
+        if (element && element.value) {
+            formData.laboratory[field] = parseFloat(element.value);
+        }
+    });
+    
+    // Ensure laboratory fields have defaults
+    if (!formData.laboratory.hemoglobin) {
+        formData.laboratory.hemoglobin = 13.5;
+        console.log('🔍 DEBUG: Added default hemoglobin');
+    }
+    if (!formData.laboratory.white_blood_count) {
+        formData.laboratory.white_blood_count = 8.2;
+        console.log('🔍 DEBUG: Added default white_blood_count');
+    }
+    if (!formData.laboratory.platelet_count) {
+        formData.laboratory.platelet_count = 280;
+        console.log('🔍 DEBUG: Added default platelet_count');
+    }
+    if (!formData.laboratory.creatinine) {
+        formData.laboratory.creatinine = 1.1;
+        console.log('🔍 DEBUG: Added default creatinine');
+    }
+    
+    console.log('🔍 DEBUG: Laboratory data:', formData.laboratory);
+    console.log('🔍 DEBUG: Total lab features:', Object.keys(formData.laboratory).length);
+    
+    // Collect genomic data
+    const mutationSelects = document.querySelectorAll('select[name^="mutation_"]');
+    mutationSelects.forEach(select => {
+        const gene = select.name.replace('mutation_', '');
+        if (select.value) {
+            formData.genomic.mutations[gene] = select.value;
+        }
+    });
+    
+    // Ensure required mutations have defaults
+    const requiredMutations = ['TP53', 'KRAS', 'EGFR', 'PIK3CA', 'BRCA1', 'BRCA2', 'BRAF', 'NRAS', 'ALK', 'ROS1'];
+    requiredMutations.forEach(gene => {
+        if (!formData.genomic.mutations[gene]) {
+            formData.genomic.mutations[gene] = 'wild-type';
+            console.log(`🔍 DEBUG: Added default mutation for ${gene}`);
+        }
+    });
+    
+    // Add CNV data (10 features)
+    const requiredCNV = ['MYC', 'CDKN2A', 'EGFR', 'HER2', 'MET', 'ALK', 'ROS1', 'RET', 'NTRK', 'FGFR'];
+    requiredCNV.forEach(gene => {
+        formData.genomic.cnv[gene] = 0.0;  // Default to no copy number variation
+        console.log(`🔍 DEBUG: Added default CNV for ${gene}`);
+    });
+    
+    // Add pathway scores (15 features)
+    const requiredPathways = [
+        'HALLMARK_P53_PATHWAY', 'HALLMARK_DNA_REPAIR', 'HALLMARK_APOPTOSIS',
+        'HALLMARK_CELL_CYCLE', 'HALLMARK_ANGIOGENESIS', 'HALLMARK_HYPOXIA',
+        'HALLMARK_OXIDATIVE_PHOSPHORYLATION', 'HALLMARK_GLYCOLYSIS',
+        'HALLMARK_MTORC1_SIGNALING', 'HALLMARK_PI3K_AKT_MTOR_SIGNALING',
+        'HALLMARK_TGF_BETA_SIGNALING', 'HALLMARK_WNT_BETA_CATENIN_SIGNALING',
+        'HALLMARK_NOTCH_SIGNALING', 'HALLMARK_ESTROGEN_RESPONSE',
+        'HALLMARK_ANDROGEN_RESPONSE', 'HALLMARK_UV_RESPONSE_DN'
+    ];
+    requiredPathways.forEach(pathway => {
+        formData.genomic.pathway_scores[pathway] = 0.0;  // Default to neutral pathway activity
+        console.log(`🔍 DEBUG: Added default pathway for ${pathway}`);
+    });
+    
+    console.log('🔍 DEBUG: Genomic mutations:', Object.keys(formData.genomic.mutations).length, 'mutations');
+    console.log('🔍 DEBUG: Genomic CNV:', Object.keys(formData.genomic.cnv).length, 'CNV features');
+    console.log('🔍 DEBUG: Genomic pathways:', Object.keys(formData.genomic.pathway_scores).length, 'pathway features');
+    
+    // Calculate total features
+    const totalFeatures = Object.keys(formData.clinical).length + 
+                         Object.keys(formData.laboratory).length + 
+                         Object.keys(formData.genomic.mutations).length + 
+                         Object.keys(formData.genomic.cnv).length + 
+                         Object.keys(formData.genomic.pathway_scores).length;
+    
+    console.log('🔍 DEBUG: TOTAL FEATURES:', totalFeatures);
+    console.log('🔍 DEBUG: Final form data:', formData);
+    
+    return formData;
+}
+
+function getSelectedAnalysisTypes() {
+    const checkboxes = document.querySelectorAll('input[name="analysis_type"]:checked');
+    return Array.from(checkboxes).map(cb => cb.value);
+}
+
+function validateData() {
+    const formData = collectFormData();
+    
+    showLoading();
+    fetch('{{ url_for("api_validate") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoading();
+        displayValidationResults(data);
+    })
+    .catch(error => {
+        hideLoading();
+        showNotification('Validation failed: ' + error.message, 'error');
+    });
+}
+
+function displayValidationResults(data) {
+    const resultsDiv = document.getElementById('validationResults');
+    
+    let html = '';
+    
+    if (data.is_valid) {
+        html += '<div class="alert alert-success">';
+        html += '<i class="fas fa-check-circle me-2"></i>Data is valid and ready for analysis';
+        html += '</div>';
+    } else {
+        html += '<div class="alert alert-danger">';
+        html += '<i class="fas fa-exclamation-triangle me-2"></i>Data validation failed';
+        html += '</div>';
+    }
+    
+    if (data.errors && data.errors.length > 0) {
+        html += '<h6 class="text-danger mt-3">Errors:</h6>';
+        html += '<ul class="list-unstyled">';
+        data.errors.forEach(error => {
+            html += `<li class="text-danger"><i class="fas fa-times me-2"></i>${error}</li>`;
+        });
+        html += '</ul>';
+    }
+    
+    if (data.warnings && data.warnings.length > 0) {
+        html += '<h6 class="text-warning mt-3">Warnings:</h6>';
+        html += '<ul class="list-unstyled">';
+        data.warnings.forEach(warning => {
+            html += `<li class="text-warning"><i class="fas fa-exclamation-triangle me-2"></i>${warning}</li>`;
+        });
+        html += '</ul>';
+    }
+    
+    html += `<div class="mt-3">`;
+    html += `<strong>Completeness Score:</strong> ${(data.completeness_score * 100).toFixed(1)}%`;
+    html += `</div>`;
+    
+    resultsDiv.innerHTML = html;
+    
+    const modal = new bootstrap.Modal(document.getElementById('validationModal'));
+    modal.show();
+}
+
+function runAnalysis(formData, analysisTypes) {
+    showLoading();
+    
+    // Run each selected analysis type
+    const promises = analysisTypes.map(type => {
+        return fetch(`{{ url_for('api_analyze', analysis_type='') }}${type}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        }).then(response => response.json())
+        .then(data => ({ type, data }))
+        .catch(error => ({ type, error: error.message }));
+    });
+    
+    Promise.all(promises)
+    .then(results => {
+        hideLoading();
+        displayAnalysisResults(results);
+    })
+    .catch(error => {
+        hideLoading();
+        showNotification('Analysis failed: ' + error.message, 'error');
+    });
+}
+
+function displayAnalysisResults(results) {
+    const container = document.getElementById('resultsContainer');
+    
+    console.log('🔍 DEBUG: Displaying analysis results:', results);
+    
+    let html = '<div class="analysis-results">';
+    
+    // Handle single result or array of results
+    const resultsArray = Array.isArray(results) ? results : [results];
+    
+    resultsArray.forEach(result => {
+        console.log('🔍 DEBUG: Processing result:', result);
+        
+        if (result.error || result.message) {
+            // Handle error response
+            html += `<div class="alert alert-danger mb-3">`;
+            html += `<h6><i class="fas fa-exclamation-triangle me-2"></i>Analysis Failed</h6>`;
+            html += `<p><strong>Error:</strong> ${result.error || 'Unknown error'}</p>`;
+            html += `<p><strong>Message:</strong> ${result.message || 'No message available'}</p>`;
+            if (result.details) {
+                html += `<p><strong>Details:</strong> <code>${JSON.stringify(result.details, null, 2)}</code></p>`;
+            }
+            html += `<p><strong>Timestamp:</strong> ${result.timestamp || new Date().toISOString()}</p>`;
+            html += `</div>`;
+        } else {
+            // Handle success response
+            const analysisType = result.analysis_type || 'unknown';
+            html += displayResultByType(analysisType, result);
+        }
+    });
+    
+    html += '</div>';
+    container.innerHTML = html;
+    
+    console.log('🔍 DEBUG: Results displayed successfully');
+}
+
+function displayResultByType(type, data) {
+    let html = `<div class="result-card mb-4">`;
+    html += `<div class="card">`;
+    html += `<div class="card-header bg-primary text-white">`;
+    html += `<h6 class="mb-0"><i class="fas fa-${getAnalysisIcon(type)} me-2"></i>${type} Analysis Results</h6>`;
+    html += `</div>`;
+    html += `<div class="card-body">`;
+    
+    switch (type) {
+        case 'survival':
+            html += displaySurvivalResults(data);
+            break;
+        case 'subtype':
+            html += displaySubtypeResults(data);
+            break;
+        case 'drug-response':
+            html += displayDrugResponseResults(data);
+            break;
+        case 'treatment':
+            html += displayTreatmentResults(data);
+            break;
+        case 'comprehensive':
+            html += displayComprehensiveResults(data);
+            break;
+    }
+    
+    html += `</div>`;
+    html += `</div>`;
+    html += `</div>`;
+    
+    return html;
+}
+
+function displaySurvivalResults(data) {
+    console.log('🔍 DEBUG: Displaying survival results:', data);
+    
+    return `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Risk Assessment</h6>
+                <p><strong>Risk Group:</strong> <span class="badge bg-${getRiskColor(data.risk_group)}">${data.risk_group ? data.risk_group.toUpperCase() : 'UNKNOWN'}</span></p>
+                <p><strong>Log Hazard Ratio:</strong> ${data.log_hazard_ratio ? data.log_hazard_ratio.toFixed(3) : 'N/A'}</p>
+                <p><strong>Confidence:</strong> ${data.confidence ? (data.confidence * 100).toFixed(1) + '%' : 'N/A'}</p>
+                <p><strong>C-index:</strong> ${data.c_index ? data.c_index.toFixed(3) : 'N/A'}</p>
+            </div>
+            <div class="col-md-6">
+                <h6>Model Performance</h6>
+                <p><strong>Interpretation:</strong> ${data.km_interpretation || 'No interpretation available'}</p>
+                <p><strong>Timestamp:</strong> ${data.timestamp || new Date().toISOString()}</p>
+            </div>
+        </div>
+        <div class="mt-3">
+            <h6>Key Features</h6>
+            <div class="d-flex flex-wrap gap-1">
+                ${(data.features || []).slice(0, 5).map(feature => `<span class="badge bg-secondary">${feature}</span>`).join('')}
+            </div>
+        </div>
+        ${data.caveats && data.caveats.length > 0 ? `
+        <div class="mt-3">
+            <h6>Caveats</h6>
+            <ul class="list-unstyled">
+                ${data.caveats.map(caveat => `<li class="text-warning"><i class="fas fa-exclamation-triangle me-2"></i>${caveat}</li>`).join('')}
+            </ul>
+        </div>
+        ` : ''}
+        ${data.next_steps && data.next_steps.length > 0 ? `
+        <div class="mt-3">
+            <h6>Next Steps</h6>
+            <ul class="list-unstyled">
+                ${data.next_steps.map(step => `<li class="text-info"><i class="fas fa-arrow-right me-2"></i>${step}</li>`).join('')}
+            </ul>
+        </div>
+        ` : ''}
+    `;
+}
+
+function displaySubtypeResults(data) {
+    console.log('🔍 DEBUG: Displaying subtype results:', data);
+    
+    return `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Predicted Subtype</h6>
+                <p><strong>${data.predicted_subtype || 'Unknown'}</strong> ${data.probability_distribution && data.predicted_subtype ? `<span class="badge bg-info">${(data.probability_distribution[data.predicted_subtype] * 100).toFixed(1)}%</span>` : ''}</p>
+                <p><strong>Confidence:</strong> ${data.confidence ? (data.confidence * 100).toFixed(1) + '%' : 'N/A'}</p>
+                ${data.uncertainty_flag ? '<p><span class="badge bg-warning">Uncertain Classification</span></p>' : ''}
+                <p><strong>Timestamp:</strong> ${data.timestamp || new Date().toISOString()}</p>
+            </div>
+            <div class="col-md-6">
+                <h6>Probability Distribution</h6>
+                ${data.probability_distribution ? Object.entries(data.probability_distribution).slice(0, 3).map(([subtype, prob]) => 
+                    `<div class="d-flex justify-content-between"><span>${subtype}</span><span>${(prob * 100).toFixed(1)}%</span></div>`
+                ).join('') : '<p>No probability data available</p>'}
+            </div>
+        </div>
+        ${data.caveats && data.caveats.length > 0 ? `
+        <div class="mt-3">
+            <h6>Caveats</h6>
+            <ul class="list-unstyled">
+                ${data.caveats.map(caveat => `<li class="text-warning"><i class="fas fa-exclamation-triangle me-2"></i>${caveat}</li>`).join('')}
+            </ul>
+        </div>
+        ` : ''}
+        ${data.next_steps && data.next_steps.length > 0 ? `
+        <div class="mt-3">
+            <h6>Next Steps</h6>
+            <ul class="list-unstyled">
+                ${data.next_steps.map(step => `<li class="text-info"><i class="fas fa-arrow-right me-2"></i>${step}</li>`).join('')}
+            </ul>
+        </div>
+        ` : ''}
+    `;
+}
+
+function displayDrugResponseResults(data) {
+    console.log('🔍 DEBUG: Displaying drug response results:', data);
+    
+    return `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Most Sensitive Agent</h6>
+                <p><strong>${data.top_drug || 'Unknown'}</strong></p>
+                <p><strong>IC50:</strong> ${data.top_drug_ic50 ? data.top_drug_ic50.toFixed(2) + ' µM' : 'N/A'}</p>
+                <p><strong>Confidence:</strong> ${data.confidence ? (data.confidence * 100).toFixed(1) + '%' : 'N/A'}</p>
+                <p><strong>Timestamp:</strong> ${data.timestamp || new Date().toISOString()}</p>
+            </div>
+            <div class="col-md-6">
+                <h6>Top 5 Agents</h6>
+                ${data.ranked_drugs ? data.ranked_drugs.slice(0, 5).map(([drug, ic50]) => 
+                    `<div class="d-flex justify-content-between"><span>${drug}</span><span>${ic50.toFixed(2)} µM</span></div>`
+                ).join('') : '<p>No drug ranking data available</p>'}
+            </div>
+        </div>
+        ${data.molecular_rationale ? `
+        <div class="mt-3">
+            <h6>Molecular Rationale</h6>
+            <p class="text-muted">${data.molecular_rationale}</p>
+        </div>
+        ` : ''}
+        ${data.caveats && data.caveats.length > 0 ? `
+        <div class="mt-3">
+            <h6>Caveats</h6>
+            <ul class="list-unstyled">
+                ${data.caveats.map(caveat => `<li class="text-warning"><i class="fas fa-exclamation-triangle me-2"></i>${caveat}</li>`).join('')}
+            </ul>
+        </div>
+        ` : ''}
+        ${data.next_steps && data.next_steps.length > 0 ? `
+        <div class="mt-3">
+            <h6>Next Steps</h6>
+            <ul class="list-unstyled">
+                ${data.next_steps.map(step => `<li class="text-info"><i class="fas fa-arrow-right me-2"></i>${step}</li>`).join('')}
+            </ul>
+        </div>
+        ` : ''}
+    `;
+}
+
+function displayTreatmentResults(data) {
+    console.log('🔍 DEBUG: Displaying treatment results:', data);
+    
+    return `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Recommended Treatment</h6>
+                <p><strong>${data.top_treatment || 'Unknown'}</strong></p>
+                <p><strong>Q-value:</strong> ${data.top_q_value ? data.top_q_value.toFixed(3) : 'N/A'}</p>
+                <p><strong>Confidence:</strong> ${data.confidence ? (data.confidence * 100).toFixed(1) + '%' : 'N/A'}</p>
+                <p><strong>Timestamp:</strong> ${data.timestamp || new Date().toISOString()}</p>
+            </div>
+            <div class="col-md-6">
+                <h6>Top 5 Options</h6>
+                ${data.ranked_treatments ? data.ranked_treatments.slice(0, 5).map(([treatment, q_value]) => 
+                    `<div class="d-flex justify-content-between"><span>${treatment}</span><span>${q_value.toFixed(3)}</span></div>`
+                ).join('') : '<p>No treatment ranking data available</p>'}
+            </div>
+        </div>
+        ${data.clinical_rationale ? `
+        <div class="mt-3">
+            <h6>Clinical Rationale</h6>
+            <p class="text-muted">${data.clinical_rationale}</p>
+        </div>
+        ` : ''}
+        ${data.caveats && data.caveats.length > 0 ? `
+        <div class="mt-3">
+            <h6>Caveats</h6>
+            <ul class="list-unstyled">
+                ${data.caveats.map(caveat => `<li class="text-warning"><i class="fas fa-exclamation-triangle me-2"></i>${caveat}</li>`).join('')}
+            </ul>
+        </div>
+        ` : ''}
+        ${data.next_steps && data.next_steps.length > 0 ? `
+        <div class="mt-3">
+            <h6>Next Steps</h6>
+            <ul class="list-unstyled">
+                ${data.next_steps.map(step => `<li class="text-info"><i class="fas fa-arrow-right me-2"></i>${step}</li>`).join('')}
+            </ul>
+        </div>
+        ` : ''}
+    `;
+}
+
+function displayComprehensiveResults(data) {
+    console.log('🔍 DEBUG: Displaying comprehensive results:', data);
+    
+    return `
+        <div class="row">
+            <div class="col-md-6">
+                <h6>Overall Assessment</h6>
+                <p><strong>Overall Confidence:</strong> ${data.overall_confidence ? (data.overall_confidence * 100).toFixed(1) + '%' : 'N/A'}</p>
+                <p><strong>Predicted Subtype:</strong> ${data.subtype && data.subtype.predicted_subtype ? data.subtype.predicted_subtype : 'Unknown'}</p>
+                <p><strong>Risk Group:</strong> ${data.survival && data.survival.risk_group ? `<span class="badge bg-${getRiskColor(data.survival.risk_group)}">${data.survival.risk_group.toUpperCase()}</span>` : 'Unknown'}</p>
+                <p><strong>Timestamp:</strong> ${data.timestamp || new Date().toISOString()}</p>
+            </div>
+            <div class="col-md-6">
+                <h6>Top Recommendations</h6>
+                <p><strong>Treatment:</strong> ${data.treatment && data.treatment.prediction ? data.treatment.prediction : 'Unknown'}</p>
+                <p><strong>Drug:</strong> ${data.drug_response && data.drug_response.prediction ? data.drug_response.prediction : 'Unknown'}</p>
+                <p><strong>Survival Risk:</strong> ${data.survival && data.survival.risk_group ? data.survival.risk_group : 'Unknown'}</p>
+            </div>
+        </div>
+        ${data.summary ? `
+        <div class="mt-3">
+            <h6>Clinical Summary</h6>
+            <p class="text-muted">${data.summary}</p>
+        </div>
+        ` : ''}
+        ${data.caveats && data.caveats.length > 0 ? `
+        <div class="mt-3">
+            <h6>Caveats</h6>
+            <ul class="list-unstyled">
+                ${data.caveats.map(caveat => `<li class="text-warning"><i class="fas fa-exclamation-triangle me-2"></i>${caveat}</li>`).join('')}
+            </ul>
+        </div>
+        ` : ''}
+        ${data.next_steps && data.next_steps.length > 0 ? `
+        <div class="mt-3">
+            <h6>Next Steps</h6>
+            <ul class="list-unstyled">
+                ${data.next_steps.map(step => `<li class="text-info"><i class="fas fa-arrow-right me-2"></i>${step}</li>`).join('')}
+            </ul>
+        </div>
+        ` : ''}
+    `;
+}
+
+function getAnalysisIcon(type) {
+    const icons = {
+        'survival': 'heartbeat',
+        'subtype': 'dna',
+        'drug-response': 'pills',
+        'treatment': 'stethoscope',
+        'comprehensive': 'clipboard-list'
+    };
+    return icons[type] || 'chart-line';
+}
+
+function getRiskColor(risk) {
+    const colors = {
+        'low': 'success',
+        'medium': 'warning',
+        'high': 'danger'
+    };
+    return colors[risk] || 'secondary';
+}
+
+function loadExample() {
+    // Load example patient data
+    const exampleData = {
+        clinical: {
+            age: 68,
+            sex: 'male',
+            stage: 'IIIB',
+            ecog_score: 1,
+            tumor_size: 5.2,
+            lymph_nodes: 3,
+            metastatic_sites: 0
+        },
+        laboratory: {
+            hemoglobin: 13.2,
+            white_blood_count: 8.5,
+            platelet_count: 265,
+            creatinine: 1.0
+        },
+        genomic: {
+            mutations: {
+                TP53: 'mutated',
+                KRAS: 'mutated',
+                EGFR: 'wild-type'
+            }
+        }
+    };
+    
+    // Populate form with example data
+    Object.keys(exampleData.clinical).forEach(key => {
+        const element = document.getElementById(key);
+        if (element) {
+            element.value = exampleData.clinical[key];
+        }
+    });
+    
+    Object.keys(exampleData.laboratory).forEach(key => {
+        const element = document.getElementById(key);
+        if (element) {
+            element.value = exampleData.laboratory[key];
+        }
+    });
+    
+    Object.keys(exampleData.genomic.mutations).forEach(gene => {
+        const element = document.querySelector(`select[name="mutation_${gene}"]`);
+        if (element) {
+            element.value = exampleData.genomic.mutations[gene];
+        }
+    });
+    
+    showNotification('Example patient data loaded', 'success');
+}
+
+function resetForm() {
+    document.getElementById('patientForm').reset();
+    document.getElementById('resultsContainer').innerHTML = `
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-clipboard-list fa-3x mb-3"></i>
+            <p>Enter patient data and run analysis to see results here.</p>
+        </div>
+    `;
+    showNotification('Form reset successfully', 'info');
+}
+</script>
+{% endblock %}

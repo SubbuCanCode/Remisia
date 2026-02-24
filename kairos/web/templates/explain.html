@@ -1,0 +1,474 @@
+{% extends "base.html" %}
+
+{% block title %}Model Explainability - KAIROS Cancer Intelligence Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-brain me-2"></i>Model Explainability</h1>
+            <div>
+                <button class="btn btn-outline-secondary me-2" onclick="loadExample()">
+                    <i class="fas fa-file-import me-1"></i> Load Example
+                </button>
+                <button class="btn btn-outline-primary" onclick="resetForm()">
+                    <i class="fas fa-redo me-1"></i> Reset
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Patient Data Input -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user-edit me-2"></i>Patient Data
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="explainForm">
+                    <div class="mb-3">
+                        <label for="explainAnalysisType" class="form-label">Analysis Type</label>
+                        <select class="form-select" id="explainAnalysisType" name="analysis_type">
+                            <option value="survival">Survival Analysis</option>
+                            <option value="subtype">Subtype Detection</option>
+                            <option value="drug-response">Drug Response Prediction</option>
+                            <option value="treatment">Treatment Recommendation</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="explainPatientData" class="form-label">Patient Data (JSON)</label>
+                        <textarea class="form-control" id="explainPatientData" rows="10" placeholder='{
+  "clinical": {
+    "age": 65,
+    "sex": "male",
+    "stage": "III",
+    "ecog_score": 1
+  },
+  "genomic": {
+    "mutations": {"TP53": "mutated"}
+  }
+}'></textarea>
+                        <div class="form-text">
+                            Enter patient data as JSON object with clinical and genomic information.
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" class="btn btn-outline-primary me-md-2" onclick="validateExplainData()">
+                            <i class="fas fa-check-circle me-1"></i>Validate Data
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-brain me-1"></i>Get Explanation
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Explanation Results -->
+    <div class="col-lg-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>Feature Importance
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="explainResultsContainer">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-brain fa-3x mb-3"></i>
+                        <p>Enter patient data and select analysis type to see feature importance explanations.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Additional Explanation Details -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>About Model Explainability
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>What is Feature Importance?</h6>
+                        <p>Feature importance shows which patient characteristics most influenced the model's prediction. This helps clinicians understand the reasoning behind AI recommendations.</p>
+                        
+                        <h6>How It Works</h6>
+                        <ul>
+                            <li><strong>Gradient-based methods</strong> - Analyze how small changes in input affect output</li>
+                            <li><strong>SHAP values</strong> - Game-theoretic approach to feature attribution</li>
+                            <li><strong>LIME explanations</strong> - Local interpretable model approximations</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Interpretation Guide</h6>
+                        <ul>
+                            <li><strong>Higher importance</strong> = More influential on prediction</li>
+                            <li><strong>Positive values</strong> = Feature increases prediction value</li>
+                            <li><strong>Negative values</strong> = Feature decreases prediction value</li>
+                            <li><strong>Clinical context</strong> = Consider medical relevance</li>
+                        </ul>
+                        
+                        <h6>Clinical Use Cases</h6>
+                        <ul>
+                            <li>Validate model reasoning</li>
+                            <li>Identify key risk factors</li>
+                            <li>Support clinical decision-making</li>
+                            <li>Patient education and counseling</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Validation Modal -->
+<div class="modal fade" id="explainValidationModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-check-circle me-2"></i>Data Validation Results
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="explainValidationResults"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize form
+    const form = document.getElementById('explainForm');
+    form.addEventListener('submit', handleExplainFormSubmit);
+});
+
+function handleExplainFormSubmit(e) {
+    e.preventDefault();
+    
+    const analysisType = document.getElementById('explainAnalysisType').value;
+    const patientData = collectExplainData();
+    
+    if (!patientData) {
+        showNotification('Please enter valid patient data', 'warning');
+        return;
+    }
+    
+    getFeatureImportance(analysisType, patientData);
+}
+
+function collectExplainData() {
+    try {
+        const patientDataText = document.getElementById('explainPatientData').value;
+        if (!patientDataText.trim()) {
+            return null;
+        }
+        
+        const patientData = JSON.parse(patientDataText);
+        
+        console.log('🔍 DEBUG: Patient data collected for explanation');
+        console.log('🔍 DEBUG: Analysis type:', document.getElementById('explainAnalysisType').value);
+        
+        return patientData;
+    } catch (error) {
+        console.error('🔍 DEBUG: Error parsing patient data:', error);
+        showNotification('Invalid JSON format: ' + error.message, 'error');
+        return null;
+    }
+}
+
+function validateExplainData() {
+    const patientData = collectExplainData();
+    
+    if (!patientData) {
+        showNotification('No patient data to validate', 'warning');
+        return;
+    }
+    
+    showLoading();
+    
+    // Validate patient data
+    const errors = [];
+    const warnings = [];
+    
+    // Check required fields
+    if (!patientData.clinical) {
+        errors.push('Missing clinical data');
+    } else {
+        if (!patientData.clinical.age) errors.push('Missing required field age');
+        if (!patientData.clinical.sex) errors.push('Missing required field sex');
+        if (!patientData.clinical.stage) errors.push('Missing required field stage');
+        if (!patientData.clinical.ecog_score) errors.push('Missing required field ecog_score');
+        
+        // Check ranges
+        if (patientData.clinical.age && (patientData.clinical.age < 0 || patientData.clinical.age > 120)) {
+            warnings.push('Age outside normal range');
+        }
+        if (patientData.clinical.ecog_score && (patientData.clinical.ecog_score < 0 || patientData.clinical.ecog_score > 4)) {
+            warnings.push('ECOG score outside valid range');
+        }
+    }
+    
+    if (!patientData.genomic) {
+        warnings.push('No genomic data available - model performance may be limited');
+    }
+    
+    hideLoading();
+    displayExplainValidationResults(errors, warnings);
+}
+
+function displayExplainValidationResults(errors, warnings) {
+    const resultsDiv = document.getElementById('explainValidationResults');
+    
+    let html = '';
+    
+    if (errors.length === 0) {
+        html += '<div class="alert alert-success">';
+        html += '<i class="fas fa-check-circle me-2"></i>Data is valid and ready for explanation';
+        html += '</div>';
+    } else {
+        html += '<div class="alert alert-danger">';
+        html += '<i class="fas fa-exclamation-triangle me-2"></i>Data validation failed';
+        html += '</div>';
+    }
+    
+    if (errors.length > 0) {
+        html += '<h6 class="text-danger mt-3">Errors:</h6>';
+        html += '<ul class="list-unstyled">';
+        errors.forEach(error => {
+            html += `<li class="text-danger"><i class="fas fa-times me-2"></i>${error}</li>`;
+        });
+        html += '</ul>';
+    }
+    
+    if (warnings.length > 0) {
+        html += '<h6 class="text-warning mt-3">Warnings:</h6>';
+        html += '<ul class="list-unstyled">';
+        warnings.forEach(warning => {
+            html += `<li class="text-warning"><i class="fas fa-exclamation-triangle me-2"></i>${warning}</li>`;
+        });
+        html += '</ul>';
+    }
+    
+    resultsDiv.innerHTML = html;
+    
+    const modal = new bootstrap.Modal(document.getElementById('explainValidationModal'));
+    modal.show();
+}
+
+function getFeatureImportance(analysisType, patientData) {
+    showLoading();
+    
+    console.log('🔍 DEBUG: Getting feature importance for', analysisType);
+    console.log('🔍 DEBUG: Patient data:', patientData);
+    
+    fetch(`{{ url_for('api_explain', analysis_type='') }}${analysisType}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(patientData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        hideLoading();
+        displayExplanationResults(data, analysisType);
+    })
+    .catch(error => {
+        hideLoading();
+        console.error('🔍 DEBUG: Feature importance request failed:', error);
+        showNotification('Feature importance request failed: ' + error.message, 'error');
+    });
+}
+
+function displayExplanationResults(data, analysisType) {
+    const container = document.getElementById('explainResultsContainer');
+    
+    console.log('🔍 DEBUG: Displaying explanation results:', data);
+    console.log('🔍 DEBUG: Analysis type:', analysisType);
+    
+    if (data.error || data.message) {
+        // Handle error response
+        container.innerHTML = `
+            <div class="alert alert-danger">
+                <h6><i class="fas fa-exclamation-triangle me-2"></i>Explanation Failed</h6>
+                <p><strong>Error:</strong> ${data.error || 'Unknown error'}</p>
+                <p><strong>Message:</strong> ${data.message || 'No message available'}</p>
+                ${data.details ? `<p><strong>Details:</strong> <code>${JSON.stringify(data.details, null, 2)}</code></p>` : ''}
+                <p><strong>Timestamp:</strong> ${data.timestamp || new Date().toISOString()}</p>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = '<div class="explanation-results">';
+    
+    // Analysis type header
+    const analysisIcons = {
+        'survival': 'heartbeat',
+        'subtype': 'dna',
+        'drug-response': 'pills',
+        'treatment': 'stethoscope'
+    };
+    
+    const analysisNames = {
+        'survival': 'Survival Analysis',
+        'subtype': 'Subtype Detection',
+        'drug-response': 'Drug Response Prediction',
+        'treatment': 'Treatment Recommendation'
+    };
+    
+    html += `<div class="card mb-3">`;
+    html += `<div class="card-header"><h6><i class="fas fa-${analysisIcons[analysisType]} me-2"></i>${analysisNames[analysisType]} Explanation</h6></div>`;
+    html += `<div class="card-body">`;
+    html += `<p><strong>Method:</strong> ${data.explanation_method || 'gradient_based'}</p>`;
+    html += `<p><strong>Timestamp:</strong> ${data.timestamp || new Date().toISOString()}</p>`;
+    html += `</div></div>`;
+    
+    // Feature importance
+    if (data.feature_importance && Object.keys(data.feature_importance).length > 0) {
+        html += '<div class="card">';
+        html += '<div class="card-header"><h6>Feature Importance Rankings</h6></div>';
+        html += '<div class="card-body">';
+        
+        // Sort features by importance
+        const sortedFeatures = Object.entries(data.feature_importance)
+            .sort(([,a], [,b]) => b - a)
+            .slice(0, 15); // Top 15 features
+        
+        html += '<div class="table-responsive">';
+        html += '<table class="table table-sm">';
+        html += '<thead><tr><th>Rank</th><th>Feature</th><th>Importance</th><th>Impact</th></tr></thead>';
+        html += '<tbody>';
+        
+        sortedFeatures.forEach(([feature, importance], index) => {
+            const impact = importance > 0 ? 'Positive' : 'Negative';
+            const impactClass = importance > 0 ? 'success' : 'danger';
+            const importancePercent = (Math.abs(importance) * 100).toFixed(2);
+            
+            html += `<tr>`;
+            html += `<td>${index + 1}</td>`;
+            html += `<td>${feature}</td>`;
+            html += `<td>`;
+            html += `<div class="progress" style="height: 20px;">`;
+            html += `<div class="progress-bar bg-${impactClass}" role="progressbar" style="width: ${importancePercent}%">`;
+            html += `${importancePercent}%`;
+            html += `</div></div>`;
+            html += `</td>`;
+            html += `<td><span class="badge bg-${impactClass}">${impact}</span></td>`;
+            html += `</tr>`;
+        });
+        
+        html += '</tbody></table>';
+        html += '</div>';
+        
+        html += '<div class="mt-3">';
+        html += '<h6>Top Contributing Features:</h6>';
+        html += '<div class="d-flex flex-wrap gap-1">';
+        sortedFeatures.slice(0, 10).forEach(([feature, importance]) => {
+            const badgeClass = importance > 0 ? 'bg-success' : 'bg-danger';
+            html += `<span class="badge ${badgeClass}">${feature}</span>`;
+        });
+        html += '</div>';
+        html += '</div>';
+        
+        html += '</div></div>';
+    } else {
+        html += '<div class="card">';
+        html += '<div class="card-header"><h6>No Feature Importance Data</h6></div>';
+        html += '<div class="card-body">';
+        html += '<p>No feature importance data available for this analysis.</p>';
+        html += '</div></div>';
+    }
+    
+    // Clinical interpretation
+    html += '<div class="card">';
+    html += '<div class="card-header"><h6>Clinical Interpretation</h6></div>';
+    html += '<div class="card-body">';
+    
+    if (sortedFeatures && sortedFeatures.length > 0) {
+        const topFeature = sortedFeatures[0];
+        html += `<p><strong>Most Influential Feature:</strong> ${topFeature[0]}</p>`;
+        html += `<p><strong>Importance Score:</strong> ${topFeature[1].toFixed(4)}</p>`;
+        html += `<p><strong>Impact Direction:</strong> ${topFeature[1] > 0 ? 'Increases' : 'Decreases'} prediction value</p>`;
+        
+        html += '<div class="mt-3">';
+        html += '<h6>Clinical Context:</h6>';
+        html += '<ul>';
+        html += '<li>Consider this feature in the context of the patient\'s overall clinical picture</li>';
+        html += '<li>Review how this feature aligns with standard clinical guidelines</li>';
+        html += '<li>Use this information to support clinical decision-making</li>';
+        html += '<li>Discuss with the patient how this factor affects their prognosis</li>';
+        html += '</ul>';
+        html += '</div>';
+    } else {
+        html += '<p>No clinical interpretation available due to missing feature importance data.</p>';
+    }
+    
+    html += '</div></div>';
+    
+    html += '</div>';
+    container.innerHTML = html;
+    
+    console.log('🔍 DEBUG: Explanation results displayed successfully');
+    showNotification('Feature importance explanation generated', 'success');
+}
+
+function loadExample() {
+    const exampleData = {
+        clinical: {
+            age: 65,
+            sex: "male",
+            stage: "III",
+            ecog_score: 1,
+            tumor_size: 4.5,
+            lymph_nodes: 2,
+            metastatic_sites: 0
+        },
+        genomic: {
+            mutations: {
+                "TP53": "mutated",
+                "KRAS": "wild-type",
+                "EGFR": "wild-type"
+            }
+        }
+    };
+    
+    document.getElementById('explainPatientData').value = JSON.stringify(exampleData, null, 2);
+    showNotification('Example patient data loaded', 'success');
+}
+
+function resetForm() {
+    document.getElementById('explainForm').reset();
+    document.getElementById('explainResultsContainer').innerHTML = `
+        <div class="text-center text-muted py-5">
+            <i class="fas fa-brain fa-3x mb-3"></i>
+            <p>Enter patient data and select analysis type to see feature importance explanations.</p>
+        </div>
+    `;
+    showNotification('Form reset successfully', 'info');
+}
+</script>
+{% endblock %}

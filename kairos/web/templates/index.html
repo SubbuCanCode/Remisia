@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}KAIROS - Cancer Intelligence Platform{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section bg-primary text-white py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="fas fa-dna me-3"></i>KAIROS
+                </h1>
+                <h2 class="h3 mb-4">Cancer Intelligence Platform</h2>
+                <p class="lead mb-4">
+                    Advanced clinical AI assistant for oncology. Leverage genomics, medical imaging, and EHR data to predict cancer subtypes, recommend treatments, model drug response, and forecast patient survival with full explainability.
+                </p>
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('analyze') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-microscope me-2"></i>Start Analysis
+                    </a>
+                    <a href="{{ url_for('docs') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-book me-2"></i>Learn More
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="text-center">
+                    <i class="fas fa-brain fa-10x opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h2 class="display-5 fw-bold">Core Capabilities</h2>
+            <p class="lead text-muted">Four powerful AI models working together for comprehensive cancer intelligence</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <!-- Survival Analysis -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-heartbeat fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Survival Analysis</h5>
+                    <p class="card-text">Neural Cox proportional hazards model for accurate prognosis and risk stratification</p>
+                    <ul class="list-unstyled text-start small">
+                        <li><i class="fas fa-check text-success me-2"></i>DeepSurv architecture</li>
+                        <li><i class="fas fa-check text-success me-2"></i>C-index confidence metrics</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Risk group classification</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Subtype Detection -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-dna fa-3x text-info"></i>
+                    </div>
+                    <h5 class="card-title">Subtype Detection</h5>
+                    <p class="card-text">Multimodal classifier for accurate cancer subtype identification</p>
+                    <ul class="list-unstyled text-start small">
+                        <li><i class="fas fa-check text-success me-2"></i>8 major cancer types</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Multimodal data fusion</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Uncertainty detection</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Drug Response -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-pills fa-3x text-warning"></i>
+                    </div>
+                    <h5 class="card-title">Drug Response</h5>
+                    <p class="card-text">Molecular fingerprint-based drug sensitivity prediction</p>
+                    <ul class="list-unstyled text-start small">
+                        <li><i class="fas fa-check text-success me-2"></i>IC50 predictions</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Graph neural networks</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Molecular rationale</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Treatment Recommendation -->
+        <div class="col-md-6 col-lg-3">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-stethoscope fa-3x text-success"></i>
+                    </div>
+                    <h5 class="card-title">Treatment Recommendation</h5>
+                    <p class="card-text">Conservative Q-Learning for evidence-based treatment protocols</p>
+                    <ul class="list-unstyled text-start small">
+                        <li><i class="fas fa-check text-success me-2"></i>Q-value confidence</li>
+                        <li><i class="fas fa-check text-success me-2"></i>Clinical rationale</li>
+                        <li><i class="fas fa-check text-success me-2"></i>NCCN guidelines</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="bg-light py-5 mb-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 mb-3">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold text-primary">8</h2>
+                    <p class="text-muted">Cancer Subtypes</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold text-info">50+</h2>
+                    <p class="text-muted">Driver Genes</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold text-warning">100+</h2>
+                    <p class="text-muted">Drug Compounds</p>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="stat-item">
+                    <h2 class="display-4 fw-bold text-success">95%</h2>
+                    <p class="text-muted">Explainability</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- How It Works Section -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12 text-center mb-5">
+            <h2 class="display-5 fw-bold">How KAIROS Works</h2>
+            <p class="lead text-muted">Simple, powerful, and explainable cancer intelligence</p>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="text-center">
+                <div class="step-number mb-3">
+                    <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.5rem;">1</span>
+                </div>
+                <h5>Input Patient Data</h5>
+                <p class="text-muted">Enter clinical, laboratory, and genomic information through our intuitive interface</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="text-center">
+                <div class="step-number mb-3">
+                    <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.5rem;">2</span>
+                </div>
+                <h5>AI Analysis</h5>
+                <p class="text-muted">Our advanced models analyze the data using multimodal machine learning approaches</p>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="text-center">
+                <div class="step-number mb-3">
+                    <span class="badge bg-primary rounded-circle p-3" style="font-size: 1.5rem;">3</span>
+                </div>
+                <h5>Get Results</h5>
+                <p class="text-muted">Receive comprehensive predictions with explanations, confidence scores, and clinical rationale</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Safety & Compliance Section -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>Safety & Compliance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Clinical Boundaries</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>Never diagnoses - provides probabilistic signals only</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Never prescribes - ranks treatment options for review</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Never overrides clinical judgment</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Never speculates beyond training data</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Compliance & Privacy</h6>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success me-2"></i>HIPAA compliant data handling</li>
+                                <li><i class="fas fa-check text-success me-2"></i>PHI detection and anonymization</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Secure API authentication</li>
+                                <li><i class="fas fa-check text-success me-2"></i>Audit logging and monitoring</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="bg-primary text-white py-5">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold mb-4">Ready to Transform Cancer Care?</h2>
+        <p class="lead mb-4">Join the future of oncology with AI-powered clinical decision support</p>
+        <div class="d-flex gap-3 justify-content-center">
+            <a href="{{ url_for('analyze') }}" class="btn btn-light btn-lg">
+                <i class="fas fa-play me-2"></i>Start Using KAIROS
+            </a>
+            <a href="{{ url_for('docs') }}" class="btn btn-outline-light btn-lg">
+                <i class="fas fa-book me-2"></i>Read Documentation
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero-section {
+    background: linear-gradient(135deg, #0d6efd 0%, #0056b3 100%);
+}
+
+.feature-icon {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-number {
+    margin-bottom: 1rem;
+}
+
+.stat-item {
+    padding: 1rem;
+}
+
+@media (max-width: 768px) {
+    .hero-section .display-4 {
+        font-size: 2.5rem;
+    }
+    
+    .hero-section h2 {
+        font-size: 1.5rem;
+    }
+}
+</style>
+{% endblock %}

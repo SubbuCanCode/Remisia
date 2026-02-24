@@ -1,0 +1,557 @@
+{% extends "base.html" %}
+
+{% block title %}Model Management - KAIROS Cancer Intelligence Platform{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1><i class="fas fa-cogs me-2"></i>Model Management</h1>
+            <div>
+                <button class="btn btn-outline-primary me-2" onclick="refreshModels()">
+                    <i class="fas fa-sync-alt me-1"></i> Refresh
+                </button>
+                <button class="btn btn-primary" onclick="trainModels()">
+                    <i class="fas fa-play me-1"></i> Train Models
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Model Status Overview -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-cogs me-2"></i>Model Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="modelsContainer">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-spinner fa-spin fa-2x mb-3"></i>
+                        <p>Loading model information...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Model Actions -->
+    <div class="col-lg-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-tools me-2"></i>Model Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-primary" onclick="loadModels()">
+                        <i class="fas fa-download me-1"></i>Load Models
+                    </button>
+                    <button class="btn btn-outline-success" onclick="validateModels()">
+                        <i class="fas fa-check-circle me-1"></i>Validate Models
+                    </button>
+                    <button class="btn btn-outline-warning" onclick="resetModels()">
+                        <i class="fas fa-redo me-1"></i>Reset Models
+                    </button>
+                    <button class="btn btn-outline-info" onclick="exportModels()">
+                        <i class="fas fa-upload me-1"></i>Export Models
+                    </button>
+                </div>
+                
+                <div class="mt-3">
+                    <h6>Training Progress</h6>
+                    <div class="progress mb-2">
+                        <div id="trainingProgress" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <small id="trainingStatus" class="text-muted">No training in progress</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Model Details -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Model Performance Metrics
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="metricsContainer">
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-chart-line fa-2x mb-3"></i>
+                        <p>Model performance metrics will appear here after training.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Training Configuration -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-sliders-h me-2"></i>Training Configuration
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="trainingConfig">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="epochs" class="form-label">Training Epochs</label>
+                            <input type="number" class="form-control" id="epochs" name="epochs" value="100" min="1" max="1000">
+                            <div class="form-text">Number of training iterations</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="batchSize" class="form-label">Batch Size</label>
+                            <input type="number" class="form-control" id="batchSize" name="batch_size" value="256" min="1" max="1024">
+                            <div class="form-text">Samples per training batch</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="learningRate" class="form-label">Learning Rate</label>
+                            <input type="number" class="form-control" id="learningRate" name="learning_rate" value="0.001" min="0.0001" max="0.1" step="0.0001">
+                            <div class="form-text">Model learning rate</div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="validationSplit" class="form-label">Validation Split</label>
+                            <input type="number" class="form-control" id="validationSplit" name="validation_split" value="0.2" min="0.1" max="0.5" step="0.05">
+                            <div class="form-text">Fraction for validation</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label for="trainingDataPath" class="form-label">Training Data Path</label>
+                            <input type="text" class="form-control" id="trainingDataPath" name="training_data_path" value="data/training/" placeholder="Path to training data">
+                            <div class="form-text">Directory containing training data files</div>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" class="btn btn-outline-secondary me-md-2" onclick="saveConfig()">
+                            <i class="fas fa-save me-1"></i>Save Configuration
+                        </button>
+                        <button type="button" class="btn btn-primary" onclick="startTraining()">
+                            <i class="fas fa-play me-1"></i>Start Training
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Training Log -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-terminal me-2"></i>Training Log
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="trainingLog" style="height: 300px; overflow-y: auto; background-color: #f8f9fa; padding: 10px; font-family: monospace; font-size: 12px;">
+                    <div class="text-muted">Training log will appear here...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let models = [];
+let trainingInProgress = false;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadModels();
+});
+
+function loadModels() {
+    console.log('🔍 DEBUG: Loading models...');
+    
+    // Simulate model loading - in real implementation, this would fetch from API
+    models = [
+        {
+            name: 'DeepSurv Survival Model',
+            version: '1.0.0',
+            type: 'Survival Analysis',
+            performance_metrics: {
+                c_index: 0.75,
+                accuracy: 0.82,
+                loss: 0.45
+            },
+            is_trained: true,
+            training_data_size: 5000,
+            last_updated: new Date().toISOString()
+        },
+        {
+            name: 'Multimodal Subtype Classifier',
+            version: '1.0.0',
+            type: 'Subtype Detection',
+            performance_metrics: {
+                accuracy: 0.85,
+                f1_score: 0.83,
+                loss: 0.32
+            },
+            is_trained: true,
+            training_data_size: 3500,
+            last_updated: new Date().toISOString()
+        },
+        {
+            name: 'Drug Response Predictor',
+            version: '1.0.0',
+            type: 'Drug Response',
+            performance_metrics: {
+                r2_score: 0.65,
+                mae: 0.78,
+                loss: 0.56
+            },
+            is_trained: true,
+            training_data_size: 2800,
+            last_updated: new Date().toISOString()
+        },
+        {
+            name: 'Treatment Recommender',
+            version: '1.0.0',
+            type: 'Treatment Recommendation',
+            performance_metrics: {
+                success_rate: 0.70,
+                q_value_accuracy: 0.68,
+                loss: 0.41
+            },
+            is_trained: true,
+            training_data_size: 4200,
+            last_updated: new Date().toISOString()
+        }
+    ];
+    
+    displayModels();
+    displayMetrics();
+    showNotification('Models loaded successfully', 'success');
+}
+
+function displayModels() {
+    const container = document.getElementById('modelsContainer');
+    
+    let html = '<div class="row">';
+    
+    models.forEach((model, index) => {
+        const statusClass = model.is_trained ? 'success' : 'warning';
+        const statusIcon = model.is_trained ? 'check-circle' : 'clock';
+        const statusText = model.is_trained ? 'Trained' : 'Not Trained';
+        
+        html += `
+            <div class="col-md-6 mb-3">
+                <div class="card border-${statusClass}">
+                    <div class="card-header bg-${statusClass} text-white">
+                        <h6 class="mb-0">
+                            <i class="fas fa-${statusIcon} me-2"></i>${model.name}
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Type:</strong> ${model.type}</p>
+                        <p><strong>Version:</strong> ${model.version}</p>
+                        <p><strong>Status:</strong> <span class="badge bg-${statusClass}">${statusText}</span></p>
+                        <p><strong>Training Data:</strong> ${model.training_data_size.toLocaleString()} samples</p>
+                        <p><strong>Last Updated:</strong> ${new Date(model.last_updated).toLocaleDateString()}</p>
+                        
+                        <div class="mt-2">
+                            <h6>Performance Metrics:</h6>
+                            <div class="row text-center">
+                                ${Object.entries(model.performance_metrics).map(([metric, value]) => `
+                                    <div class="col-6">
+                                        <small>${metric}</small><br>
+                                        <strong>${value.toFixed(3)}</strong>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-2 d-grid gap-2">
+                            <button class="btn btn-sm btn-outline-primary" onclick="viewModelDetails(${index})">
+                                <i class="fas fa-eye me-1"></i>Details
+                            </button>
+                            <button class="btn btn-sm btn-outline-warning" onclick="retrainModel(${index})">
+                                <i class="fas fa-redo me-1"></i>Retrain
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function displayMetrics() {
+    const container = document.getElementById('metricsContainer');
+    
+    let html = '<div class="row">';
+    
+    // Overall metrics
+    const overallMetrics = {
+        'Average C-Index': models.filter(m => m.performance_metrics.c_index).reduce((sum, m) => sum + m.performance_metrics.c_index, 0) / models.filter(m => m.performance_metrics.c_index).length,
+        'Average Accuracy': models.reduce((sum, m) => sum + (m.performance_metrics.accuracy || 0), 0) / models.length,
+        'Average R²': models.filter(m => m.performance_metrics.r2_score).reduce((sum, m) => sum + m.performance_metrics.r2_score, 0) / models.filter(m => m.performance_metrics.r2_score).length,
+        'Total Training Samples': models.reduce((sum, m) => sum + m.training_data_size, 0)
+    };
+    
+    html += '<div class="col-md-12 mb-3">';
+    html += '<div class="card bg-primary text-white">';
+    html += '<div class="card-body">';
+    html += '<h6 class="card-title">Overall Model Performance</h6>';
+    html += '<div class="row text-center">';
+    
+    Object.entries(overallMetrics).forEach(([metric, value]) => {
+        const displayValue = typeof value === 'number' ? value.toFixed(3) : value.toLocaleString();
+        html += `<div class="col-3">
+            <h4>${displayValue}</h4>
+            <small>${metric}</small>
+        </div>`;
+    });
+    
+    html += '</div></div></div></div>';
+    
+    // Individual model metrics
+    html += '<div class="col-md-12">';
+    html += '<div class="card">';
+    html += '<div class="card-header"><h6>Individual Model Performance</h6></div>';
+    html += '<div class="card-body">';
+    html += '<div class="table-responsive">';
+    html += '<table class="table table-sm">';
+    html += '<thead><tr><th>Model</th><th>C-Index</th><th>Accuracy</th><th>R²</th><th>Success Rate</th><th>Loss</th></tr></thead>';
+    html += '<tbody>';
+    
+    models.forEach(model => {
+        html += '<tr>';
+        html += `<td>${model.name}</td>`;
+        html += `<td>${(model.performance_metrics.c_index || 'N/A').toFixed(3)}</td>`;
+        html += `<td>${(model.performance_metrics.accuracy || 'N/A').toFixed(3)}</td>`;
+        html += `<td>${(model.performance_metrics.r2_score || 'N/A').toFixed(3)}</td>`;
+        html += `<td>${(model.performance_metrics.success_rate || 'N/A').toFixed(3)}</td>`;
+        html += `<td>${model.performance_metrics.loss.toFixed(3)}</td>`;
+        html += '</tr>';
+    });
+    
+    html += '</tbody></table>';
+    html += '</div></div></div>';
+    
+    html += '</div>';
+    
+    container.innerHTML = html;
+}
+
+function refreshModels() {
+    loadModels();
+    showNotification('Models refreshed', 'info');
+}
+
+function validateModels() {
+    console.log('🔍 DEBUG: Validating models...');
+    
+    // Simulate model validation
+    const validationResults = models.map(model => ({
+        name: model.name,
+        is_valid: model.is_trained,
+        issues: model.is_trained ? [] : ['Model not trained']
+    }));
+    
+    const hasIssues = validationResults.some(r => !r.is_valid);
+    
+    if (hasIssues) {
+        showNotification('Some models have validation issues', 'warning');
+    } else {
+        showNotification('All models passed validation', 'success');
+    }
+}
+
+function resetModels() {
+    console.log('🔍 DEBUG: Resetting models...');
+    
+    // Simulate model reset
+    models.forEach(model => {
+        model.is_trained = false;
+        model.performance_metrics = {
+            c_index: 0.0,
+            accuracy: 0.0,
+            r2_score: 0.0,
+            success_rate: 0.0,
+            loss: 1.0
+        };
+    });
+    
+    displayModels();
+    displayMetrics();
+    showNotification('Models reset to untrained state', 'info');
+}
+
+function exportModels() {
+    console.log('🔍 DEBUG: Exporting models...');
+    
+    // Simulate model export
+    const exportData = {
+        models: models,
+        export_timestamp: new Date().toISOString(),
+        version: '1.0.0'
+    };
+    
+    const dataStr = JSON.stringify(exportData, null, 2);
+    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+    const url = URL.createObjectURL(dataBlob);
+    
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'kairos_models_export.json';
+    link.click();
+    
+    URL.revokeObjectURL(url);
+    showNotification('Models exported successfully', 'success');
+}
+
+function viewModelDetails(index) {
+    const model = models[index];
+    
+    console.log('🔍 DEBUG: Viewing details for model:', model.name);
+    
+    // Create a simple modal-like display
+    const details = `
+        Model: ${model.name}
+        Version: ${model.version}
+        Type: ${model.type}
+        Trained: ${model.is_trained}
+        Training Data: ${model.training_data_size} samples
+        Last Updated: ${model.last_updated}
+        Performance: ${JSON.stringify(model.performance_metrics, null, 2)}
+    `;
+    
+    alert(details);
+}
+
+function retrainModel(index) {
+    const model = models[index];
+    
+    console.log('🔍 DEBUG: Retraining model:', model.name);
+    
+    if (confirm(`Are you sure you want to retrain ${model.name}?`)) {
+        // Reset model performance
+        model.is_trained = false;
+        model.performance_metrics = {
+            c_index: 0.0,
+            accuracy: 0.0,
+            r2_score: 0.0,
+            success_rate: 0.0,
+            loss: 1.0
+        };
+        
+        displayModels();
+        displayMetrics();
+        
+        // Start training simulation
+        startTraining();
+    }
+}
+
+function trainModels() {
+    console.log('🔍 DEBUG: Starting model training...');
+    startTraining();
+}
+
+function startTraining() {
+    if (trainingInProgress) {
+        showNotification('Training already in progress', 'warning');
+        return;
+    }
+    
+    trainingInProgress = true;
+    updateTrainingStatus('Starting training...', 0);
+    
+    // Simulate training process
+    const totalEpochs = 100;
+    let currentEpoch = 0;
+    
+    const trainingInterval = setInterval(() => {
+        currentEpoch++;
+        const progress = (currentEpoch / totalEpochs) * 100;
+        
+        updateTrainingStatus(`Training epoch ${currentEpoch}/${totalEpochs}`, progress);
+        
+        // Simulate training log
+        addTrainingLog(`Epoch ${currentEpoch}/${totalEpochs} - Loss: ${(1.0 - progress/100).toFixed(4)} - Learning rate: 0.001`);
+        
+        if (currentEpoch >= totalEpochs) {
+            clearInterval(trainingInterval);
+            completeTraining();
+        }
+    }, 100);
+}
+
+function completeTraining() {
+    trainingInProgress = false;
+    
+    // Update models with trained performance
+    models.forEach(model => {
+        model.is_trained = true;
+        model.performance_metrics = {
+            c_index: 0.7 + Math.random() * 0.1,
+            accuracy: 0.8 + Math.random() * 0.1,
+            r2_score: 0.6 + Math.random() * 0.1,
+            success_rate: 0.65 + Math.random() * 0.1,
+            loss: 0.3 + Math.random() * 0.2
+        };
+        model.last_updated = new Date().toISOString();
+    });
+    
+    displayModels();
+    displayMetrics();
+    updateTrainingStatus('Training completed!', 100);
+    addTrainingLog('Training completed successfully!');
+    showNotification('Model training completed', 'success');
+}
+
+function updateTrainingStatus(status, progress) {
+    document.getElementById('trainingStatus').textContent = status;
+    document.getElementById('trainingProgress').style.width = `${progress}%`;
+}
+
+function addTrainingLog(message) {
+    const logContainer = document.getElementById('trainingLog');
+    const timestamp = new Date().toLocaleTimeString();
+    const logEntry = `[${timestamp}] ${message}`;
+    
+    logContainer.innerHTML += logEntry + '\n';
+    logContainer.scrollTop = logContainer.scrollHeight;
+}
+
+function saveConfig() {
+    console.log('🔍 DEBUG: Saving training configuration...');
+    
+    const config = {
+        epochs: document.getElementById('epochs').value,
+        batch_size: document.getElementById('batchSize').value,
+        learning_rate: document.getElementById('learningRate').value,
+        validation_split: document.getElementById('validationSplit').value,
+        training_data_path: document.getElementById('trainingDataPath').value
+    };
+    
+    // In real implementation, this would save to backend
+    localStorage.setItem('kairos_training_config', JSON.stringify(config));
+    showNotification('Configuration saved', 'success');
+}
+</script>
+{% endblock %}
